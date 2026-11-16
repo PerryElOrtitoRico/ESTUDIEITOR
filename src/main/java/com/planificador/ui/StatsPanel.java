@@ -44,7 +44,10 @@ public class StatsPanel extends JPanel {
         statsContent.removeAll();
 
         List<Subject> subjects = DataManager.getInstance().getSubjects();
-        List<StudySession> sessions = DataManager.getInstance().getStudySessions();
+        // El plan de esta semana (el plan es por fecha).
+        List<StudySession> sessions = com.planificador.service.PlanEstudio.deLaSemana(
+                DataManager.getInstance().getStudySessions(),
+                com.planificador.service.StudyTimeStats.weekStart(java.time.LocalDate.now()));
 
         // Metric summary grid
         JPanel metricsGrid = new JPanel(new GridLayout(1, 4, 10, 10));

@@ -3,6 +3,7 @@ package com.planificador.ui;
 import com.planificador.model.StudySession;
 import com.planificador.model.Subject;
 import com.planificador.service.DataManager;
+import com.planificador.service.PlanEstudio;
 
 import javax.swing.*;
 import java.awt.*;
@@ -93,9 +94,8 @@ public class TodayPanel extends JPanel {
 
         String todayName = getTodayDayKey();
 
-        List<StudySession> todaySessions = DataManager.getInstance().getStudySessions().stream()
-                .filter(s -> s.getDayOfWeek().equalsIgnoreCase(todayName))
-                .collect(Collectors.toList());
+        // Lo planeado para la fecha de hoy, por hora.
+        List<StudySession> todaySessions = PlanEstudio.delDia(DataManager.getInstance().getStudySessions(), LocalDate.now());
 
         if (todaySessions.isEmpty()) {
             JPanel emptyBox = new JPanel();
@@ -107,13 +107,13 @@ public class TodayPanel extends JPanel {
                 String subName = sub != null ? sub.getName() : "General";
 
                 JPanel card = new JPanel(new BorderLayout(10, 10));
-                card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 70));
+
                 card.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(session.isCompleted() ? new Color(0x43A047) : UIManager.getColor("Component.borderColor"), 1),
                         BorderFactory.createEmptyBorder(10, 15, 10, 15)
                 ));
 
-                JCheckBox chk = new JCheckBox("<html><b>" + subName + "</b> - " + session.getTopicDescription() + " <i>(" + session.getDurationMinutes() + " min)</i></html>");
+                JCheckBox chk = new JCheckBox(WeeklyPanel.textoSesion(session, false));
                 chk.setSelected(session.isCompleted());
                 chk.setOpaque(false);
                 chk.addActionListener(e -> {
@@ -145,6 +145,7 @@ public class TodayPanel extends JPanel {
 
                 card.add(chk, BorderLayout.CENTER);
                 card.add(botones, BorderLayout.EAST);
+                card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height + 10));
                 sessionsListPanel.add(card);
                 sessionsListPanel.add(Box.createRigidArea(new Dimension(0, 10)));
             }
@@ -155,58 +156,9 @@ public class TodayPanel extends JPanel {
     }
 
     private void showAddTodaySessionDialog() {
-        List<Subject> subjects = DataManager.getInstance().getSubjects();
-        String[] subjectItems;
-        if (subjects.isEmpty()) {
-            subjectItems = new String[]{"General"};
-        } else {
-            subjectItems = subjects.stream().map(Subject::getName).toArray(String[]::new);
-        }
-
-        JComboBox<String> subCombo = new JComboBox<>(subjectItems);
-        JTextField topicField = new JTextField();
-        JTextField durationField = new JTextField("60");
-
-        Object[] message = {
-                "Materia:", subCombo,
-                "Tema / Actividad de hoy:", topicField,
-                "Duración (minutos):", durationField
-        };
-
-        int option = JOptionPane.showConfirmDialog(this, message, "Agregar Sesión para Hoy (" + getTodayDayKey() + ")", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (option == JOptionPane.OK_OPTION) {
-            String topic = topicField.getText().trim();
-            if (topic.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "El tema de estudio no puede estar vacío.", "Atención", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            int minutes = 60;
-            try {
-                minutes = Integer.parseInt(durationField.getText().trim());
-            } catch (Exception ex) {
-                minutes = 60;
-            }
-
-            String selectedSubId = (subjects.isEmpty() || subCombo.getSelectedIndex() >= subjects.size())
-                    ? "general"
-                    : subjects.get(subCombo.getSelectedIndex()).getId();
-
-            StudySession newSession = new StudySession(
-                    "ss_" + System.currentTimeMillis(),
-                    getTodayDayKey(),
-                    selectedSubId,
-                    topic,
-                    minutes,
-                    false
-            );
-
-            DataManager.getInstance().addStudySession(newSession);
-            if (mainFrame != null) {
-                mainFrame.refreshAllPanels();
-            } else {
-                refresh();
-            }
-        }
+        WeeklyPanel.agregarSesion(this, LocalDate.now(), () -> {
+            if (mainFrame != null) mainFrame.refreshAllPanels();
+            else refresh();
+        });
     }
 }

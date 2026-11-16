@@ -25,7 +25,7 @@ class CarpetaDatosTest {
 
     static CarpetaDatos.Datos ejemplo() {
         List<Subject> materias = new ArrayList<>(List.of(new Subject("m1", "Mecánica de Fluidos", "#000000", "Prof", "Lun")));
-        List<StudySession> guia = new ArrayList<>(List.of(new StudySession("g1", "lunes", "m1", "Bernoulli", 60, false)));
+        List<StudySession> guia = new ArrayList<>(List.of(new StudySession("g1", "2026-10-19", "09:00", "m1", "Bernoulli", 60, null, StudySession.ORIGEN_MANUAL)));
         List<ImportantDate> fechas = new ArrayList<>(List.of(new ImportantDate("f1", "Primer parcial", "m1", "2026-11-20", "parcial", null)));
         List<StudyLog> sesiones = new ArrayList<>(List.of(
                 new StudyLog("l1", "m1", null, null, "2026-11-08", "10:00", 25),
@@ -53,7 +53,7 @@ class CarpetaDatosTest {
         var d = new CarpetaDatos(raiz).deseado(ejemplo());
         assertEquals(6, d.size());
         assertTrue(d.containsKey(Path.of("materias", "m1.json")));
-        assertTrue(d.containsKey(Path.of("guia", "g1.json")));
+        assertTrue(d.containsKey(Path.of("plan", "g1.json")));
         assertTrue(d.containsKey(Path.of("fechas", "f1.json")));
         assertTrue(d.containsKey(Path.of("sesiones", "l1.json")));
         assertTrue(d.containsKey(Path.of("sesiones", "l2.json")));
@@ -127,7 +127,7 @@ class CarpetaDatosTest {
     void T10c_guardaUnArchivoPorEntidadYLoVuelveALeer() throws IOException {
         CarpetaDatos.Escritura e = new CarpetaDatos(raiz).escribir(ejemplo());
         assertEquals(6, e.escritos());
-        for (String f : List.of("materias/m1.json", "guia/g1.json", "fechas/f1.json", "sesiones/l1.json", "sesiones/l2.json", "ajustes/pomodoro.json")) {
+        for (String f : List.of("materias/m1.json", "plan/g1.json", "fechas/f1.json", "sesiones/l1.json", "sesiones/l2.json", "ajustes/pomodoro.json")) {
             assertTrue(Files.exists(raiz.resolve(f)), f);
         }
         CarpetaDatos.Lectura l = new CarpetaDatos(raiz).leer();

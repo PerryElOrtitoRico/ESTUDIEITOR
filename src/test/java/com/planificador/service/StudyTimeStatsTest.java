@@ -17,7 +17,11 @@ class StudyTimeStatsTest {
     }
 
     static StudySession plan(String materia, int minutos) {
-        return new StudySession("p", "lunes", materia, "algo", minutos, false);
+        return plan(materia, minutos, "2026-10-19");
+    }
+
+    static StudySession plan(String materia, int minutos, String fecha) {
+        return new StudySession("p", fecha, null, materia, "algo", minutos, null, StudySession.ORIGEN_MANUAL);
     }
 
     @Test
@@ -52,10 +56,11 @@ class StudyTimeStatsTest {
         // 2. plan("s1", 90) -> s1: 60 + 90 = 150
         List<StudySession> guide = List.of(
                 plan("s1", 60),
-                plan("s1", 90)
+                plan("s1", 90),
+                plan("s1", 45, "2026-10-26") // el lunes siguiente: no cuenta
         );
         Map<String, Integer> expected = Map.of("s1", 150);
-        assertEquals(expected, StudyTimeStats.plannedMinutesBySubject(guide));
+        assertEquals(expected, StudyTimeStats.plannedMinutesBySubject(guide, LocalDate.of(2026, 10, 19)));
     }
 
     @Test

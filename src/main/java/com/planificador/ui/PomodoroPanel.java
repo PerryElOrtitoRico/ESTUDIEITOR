@@ -90,7 +90,7 @@ public class PomodoroPanel extends JPanel {
 
         loadSubjects();
         engine = new PomodoroEngine(DataManager.getInstance().getPomodoroSettings());
-        cargarSesiones(TodayPanel.getTodayDayKey());
+        cargarSesiones(java.time.LocalDate.now());
         updateLabels();
     }
 
@@ -102,13 +102,12 @@ public class PomodoroPanel extends JPanel {
         loadTopics();
     }
 
-    /** Llena el combo con las sesiones de la guía de ese día ("lunes", "martes"...). Sin elegir ninguna no se liga nada. */
-    void cargarSesiones(String diaClave) {
+    /** Llena el combo con las sesiones del plan de esa fecha. Sin elegir ninguna no se liga nada. */
+    void cargarSesiones(java.time.LocalDate fecha) {
         sessions = new ArrayList<>();
         sessionCombo.removeAllItems();
         sessionCombo.addItem("(ninguna)");
-        for (StudySession ss : DataManager.getInstance().getStudySessions()) {
-            if (!ss.getDayOfWeek().equalsIgnoreCase(diaClave)) continue;
+        for (StudySession ss : com.planificador.service.PlanEstudio.delDia(DataManager.getInstance().getStudySessions(), fecha)) {
             Subject sub = DataManager.getInstance().getSubjectById(ss.getSubjectId());
             sessions.add(ss);
             sessionCombo.addItem((sub != null ? sub.getName() : "General") + " - " + ss.getTopicDescription()

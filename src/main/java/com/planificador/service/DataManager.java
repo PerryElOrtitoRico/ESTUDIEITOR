@@ -295,23 +295,38 @@ public class DataManager {
     }
 
     /**
-     * Marca o desmarca una sesión de la guía. Al marcarla queda en el historial (calendario) con la fecha de hoy;
-     * al desmarcarla, se quita la entrada de hoy.
+     * Marca o desmarca una sesión del plan. Al marcarla queda en el historial con la fecha de la sesión planeada;
+     * al desmarcarla, se quita esa entrada (nunca la cronometrada).
      */
     public void setSessionCompleted(StudySession session, boolean done) {
         session.setCompleted(done);
-        LocalDate today = LocalDate.now();
-        String logId = "guia_" + session.getId() + "_" + today;
+        String logId = "guia_" + session.getId() + "_" + session.getDate();
         studyLogs.removeIf(l -> logId.equals(l.getId()));
-        // Si ya se cronometró esta sesión hoy, esos minutos ya están en el historial: no se duplican.
-        String cronoPrefix = "cron_" + session.getId() + "_" + today + "_";
-        boolean cronometrada = studyLogs.stream().anyMatch(l -> l.getId().startsWith(cronoPrefix));
-        if (done && !cronometrada) {
+        // Si ya se cronometró esta sesión, esos minutos ya están en el historial: no se duplican.
+        if (done && !ImportadorPlan.cronometrada(session, studyLogs)) {
             StudyLog log = new StudyLog(logId, session.getSubjectId(), null, session.getTopicDescription(),
-                    today.toString(), null, session.getDurationMinutes());
+                    session.getDate(), session.getStartTime(), session.getDurationMinutes());
             log.setSource("guia");
             studyLogs.add(log);
         }
+        saveData();
+    }
+
+    /** Cambia la fecha de una sesión del plan; si estaba hecha, su entrada del historial pasa a la fecha nueva. */
+    public void moverSesion(StudySession session, LocalDate nuevaFecha) {
+        boolean hecha = session.isCompleted();
+        if (hecha) studyLogs.removeIf(l -> ("guia_" + session.getId() + "_" + session.getDate()).equals(l.getId()));
+        session.setDate(nuevaFecha.toString());
+        if (hecha) setSessionCompleted(session, true);
+        else saveData();
+    }
+
+    /** Aplica una importación del .ics de una sola vez (un solo guardado). */
+    public void aplicarImportacion(ImportadorPlan.Cambios c) {
+        subjects.addAll(c.materiasNuevas());
+        studySessions.removeIf(s -> c.quitar().contains(s.getId()));
+        studySessions.addAll(c.agregar());
+        importantDates.addAll(c.fechasNuevas());
         saveData();
     }
 
@@ -401,7 +416,7 @@ public class DataManager {
     /** Copia a los campos lo leído del JSON. Un campo que falta (JSON viejo) queda vacío o con su valor por defecto. */
     private void applyLoaded(AppData data) {
         this.subjects = data.subjects != null ? data.subjects : new ArrayList<>();
-        this.studySessions = data.studySessions != null ? data.studySessions : new ArrayList<>();
+        this.studySessions = new ArrayList<>(); // la grilla semanal vieja no se migra: el plan por fecha empieza de cero
         this.importantDates = data.importantDates != null ? data.importantDates : new ArrayList<>();
         this.studyLogs = data.studyLogs != null ? data.studyLogs : new ArrayList<>();
         this.pomodoroSettings = data.pomodoroSettings != null ? data.pomodoroSettings : new PomodoroSettings();

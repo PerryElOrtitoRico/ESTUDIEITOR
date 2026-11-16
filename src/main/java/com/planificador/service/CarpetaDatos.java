@@ -40,7 +40,10 @@ public final class CarpetaDatos {
 
     static final String SESIONES = "sesiones";
     static final String MATERIAS = "materias";
+    /** Grilla semanal vieja: ya no se lee ni se escribe; los archivos quedan donde están. */
     static final String GUIA = "guia";
+    /** Plan de estudio por fecha: un StudySession por archivo. */
+    static final String PLAN = "plan";
     static final String FECHAS = "fechas";
     static final String AJUSTES = "ajustes";
     static final Path POMODORO = Path.of(AJUSTES, "pomodoro.json");
@@ -62,7 +65,7 @@ public final class CarpetaDatos {
 
     /** true si no hay ningún archivo de entidad (.json no ignorado) en las subcarpetas. */
     public boolean vacia() throws IOException {
-        for (String sub : List.of(SESIONES, MATERIAS, GUIA, FECHAS)) {
+        for (String sub : List.of(SESIONES, MATERIAS, GUIA, PLAN, FECHAS)) {
             if (!archivos(sub).isEmpty()) return false;
         }
         return !Files.exists(raiz.resolve(POMODORO));
@@ -82,7 +85,7 @@ public final class CarpetaDatos {
     Map<Path, String> deseado(Datos datos) {
         Map<Path, String> m = mapa();
         for (Subject s : datos.subjects()) m.put(Path.of(MATERIAS, nombreArchivo(s.getId())), json(s));
-        for (StudySession s : datos.studySessions()) m.put(Path.of(GUIA, nombreArchivo(s.getId())), json(s));
+        for (StudySession s : datos.studySessions()) m.put(Path.of(PLAN, nombreArchivo(s.getId())), json(s));
         for (ImportantDate f : datos.importantDates()) m.put(Path.of(FECHAS, nombreArchivo(f.getId())), json(f));
         for (StudyLog l : datos.studyLogs()) m.put(Path.of(SESIONES, nombreArchivo(l.getId())), json(l));
         m.put(POMODORO, json(datos.pomodoroSettings()));
@@ -99,7 +102,7 @@ public final class CarpetaDatos {
         List<StudyLog> sesiones = new ArrayList<>();
         int conflictos = 0;
 
-        for (String sub : List.of(SESIONES, MATERIAS, GUIA, FECHAS)) {
+        for (String sub : List.of(SESIONES, MATERIAS, PLAN, FECHAS)) {
             conflictos += conflictos(sub);
             for (Path rel : archivos(sub)) {
                 try {
@@ -194,7 +197,7 @@ public final class CarpetaDatos {
         return switch (rel.getName(0).toString()) {
             case SESIONES -> StudyLog.class;
             case MATERIAS -> Subject.class;
-            case GUIA -> StudySession.class;
+            case PLAN -> StudySession.class;
             case FECHAS -> ImportantDate.class;
             default -> PomodoroSettings.class;
         };

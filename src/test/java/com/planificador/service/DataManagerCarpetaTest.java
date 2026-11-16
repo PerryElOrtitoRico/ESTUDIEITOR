@@ -76,7 +76,7 @@ class DataManagerCarpetaTest {
         Path f = json();
         new DataManager(f, carpeta(), List.of());
         assertEquals(2, archivos(carpeta().resolve("materias")));
-        assertEquals(2, archivos(carpeta().resolve("guia")));
+        assertEquals(0, archivos(carpeta().resolve("plan"))); // la grilla semanal vieja no se migra
         assertEquals(1, archivos(carpeta().resolve("fechas")));
         assertEquals(3, archivos(carpeta().resolve("sesiones")));
         assertTrue(Files.exists(carpeta().resolve("ajustes/pomodoro.json")));
@@ -84,7 +84,7 @@ class DataManagerCarpetaTest {
 
         DataManager otra = new DataManager(tmp.resolve("otro/planificador_datos.json"), carpeta(), List.of());
         assertEquals(2, otra.getSubjects().size());
-        assertEquals(2, otra.getStudySessions().size());
+        assertEquals(0, otra.getStudySessions().size());
         assertEquals(1, otra.getImportantDates().size());
         assertEquals(100, otra.getStudyLogs().stream().mapToInt(StudyLog::getMinutes).sum());
         Subject m1 = otra.getSubjectById("m1");
@@ -99,7 +99,7 @@ class DataManagerCarpetaTest {
         Path f = json();
         new DataManager(f, carpeta(), List.of());
         assertTrue(Files.exists(f.resolveSibling("migrado-a-carpeta")));
-        for (String sub : List.of("materias", "guia", "fechas", "sesiones", "ajustes")) {
+        for (String sub : List.of("materias", "fechas", "sesiones", "ajustes")) {
             try (var s = Files.list(carpeta().resolve(sub))) {
                 for (Path p : s.toList()) Files.delete(p);
             }
@@ -134,7 +134,7 @@ class DataManagerCarpetaTest {
         assertTrue(Files.exists(carpeta().resolve("materias/m3.json")));
         dm.removeSubject("m2");
         assertFalse(Files.exists(carpeta().resolve("materias/m2.json")));
-        assertFalse(Files.exists(carpeta().resolve("guia/g2.json")));
+        assertFalse(Files.exists(carpeta().resolve("plan/g2.json")));
         assertTrue(Files.exists(carpeta().resolve("sesiones/l3.json")));
     }
 
@@ -282,7 +282,7 @@ class DataManagerCarpetaTest {
     @Test
     void borrarUnaMateriaConUnaSesionSinMateriaNoRompe() throws IOException {
         DataManager dm = new DataManager(json(), carpeta(), List.of());
-        dm.addStudySession(new com.planificador.model.StudySession("g9", "lunes", null, "Sin materia", 30, false));
+        dm.addStudySession(new com.planificador.model.StudySession("g9", "2026-10-19", null, null, "Sin materia", 30, null, "manual"));
         dm.addImportantDate(new com.planificador.model.ImportantDate("f9", "Sin materia", null, "2026-12-01", "tp", null));
         dm.removeSubject("m1");
         assertNull(dm.getSubjectById("m1"));

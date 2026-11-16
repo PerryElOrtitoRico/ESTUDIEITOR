@@ -1,5 +1,6 @@
 package com.planificador.ui;
 
+import com.planificador.model.StudySession;
 import com.planificador.service.DataManager;
 
 import java.io.IOException;
@@ -47,6 +48,11 @@ final class UiDatos {
         Files.createDirectories(archivo.getParent());
         Files.writeString(archivo, JSON, StandardCharsets.UTF_8);
         DataManager.initForTests(archivo);
-        return DataManager.getInstance();
+        // La grilla semanal del JSON viejo no se migra: el plan por fecha se carga acá (semana del lunes 2026-10-19).
+        DataManager dm = DataManager.getInstance();
+        dm.addStudySession(new StudySession("ss1", "2026-10-19", "09:00", "s1", "a", 60, null, StudySession.ORIGEN_MANUAL));
+        dm.addStudySession(new StudySession("ss2", "2026-10-22", "09:00", "s1", "b", 60, null, StudySession.ORIGEN_MANUAL));
+        dm.addStudySession(new StudySession("ss3", "2026-10-20", "09:00", "s2", "c", 90, null, StudySession.ORIGEN_MANUAL));
+        return dm;
     }
 }

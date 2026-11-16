@@ -165,7 +165,7 @@ class PanelExtremoAExtremoManualTest {
         crono.setSource("cronometro");
         dm.addStudyLog(crono);
         // hoy: una sesión de la guía marcada como hecha
-        StudySession guia = new StudySession("g1", "lunes", ALG, "Ejercicios de la guía 4", 50, false);
+        StudySession guia = new StudySession("g1", hoy.toString(), null, ALG, "Ejercicios de la guía 4", 50, null, StudySession.ORIGEN_MANUAL);
         dm.addStudySession(guia);
         dm.setSessionCompleted(guia, true);
 

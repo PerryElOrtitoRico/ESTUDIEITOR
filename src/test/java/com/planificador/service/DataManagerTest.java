@@ -167,7 +167,7 @@ class DataManagerTest {
     void marcarUnaSesionDeLaGuiaLaDejaEnElHistorial() {
         Path archivo = tmp.resolve("h/planificador_datos.json");
         DataManager dm = new DataManager(archivo, List.of());
-        StudySession ss = new StudySession("x1", "lunes", "s1", "Integrales", 60, false);
+        StudySession ss = new StudySession("x1", "2026-10-19", "09:00", "s1", "Integrales", 60, null, StudySession.ORIGEN_MANUAL);
         dm.addStudySession(ss);
 
         dm.setSessionCompleted(ss, true);
@@ -183,23 +183,36 @@ class DataManagerTest {
     }
 
     @Test
-    void elHechoDeLaGuiaValeSoloEnLaSemanaEnQueSeMarco() {
-        StudySession ss = new StudySession("x1", "lunes", "s1", "Integrales", 60, false);
-        ss.setCompleted(true);
-        assertTrue(ss.isCompleted());
-        // simula una marca de la semana pasada
-        try {
-            var f = StudySession.class.getDeclaredField("completedWeek");
-            f.setAccessible(true);
-            f.set(ss, java.time.LocalDate.now().minusWeeks(1).toString());
-        } catch (ReflectiveOperationException e) { fail(e); }
-        assertFalse(ss.isCompleted());
+    void elHechoQuedaEnLaFechaDeLaSesionYNoVence() {
+        DataManager dm = new DataManager(tmp.resolve("f/planificador_datos.json"), List.of());
+        StudySession ss = new StudySession("x1", "2026-10-19", "09:00", "s1", "Integrales", 60, null, StudySession.ORIGEN_MANUAL);
+        dm.addStudySession(ss);
+
+        dm.setSessionCompleted(ss, true);
+
+        assertTrue(ss.isCompleted()); // la fecha es de hace semanas: sigue hecha
+        assertEquals("2026-10-19", dm.getStudyLogs().get(0).getDate());
+        assertEquals("guia_x1_2026-10-19", dm.getStudyLogs().get(0).getId());
+    }
+
+    @Test
+    void moverUnaSesionHechaMueveSuEntradaDelHistorial() {
+        DataManager dm = new DataManager(tmp.resolve("m/planificador_datos.json"), List.of());
+        StudySession ss = new StudySession("x1", "2026-10-19", "09:00", "s1", "Integrales", 60, null, StudySession.ORIGEN_MANUAL);
+        dm.addStudySession(ss);
+        dm.setSessionCompleted(ss, true);
+
+        dm.moverSesion(ss, java.time.LocalDate.of(2026, 10, 21));
+
+        assertEquals("2026-10-21", ss.getDate());
+        assertEquals(1, dm.getStudyLogs().size());
+        assertEquals("2026-10-21", dm.getStudyLogs().get(0).getDate());
     }
 
     @Test
     void siSeCronometroLaSesionNoSeDuplicaAlMarcarla() {
         DataManager dm = new DataManager(tmp.resolve("c/planificador_datos.json"), List.of());
-        StudySession ss = new StudySession("x1", "lunes", "s1", "Integrales", 60, false);
+        StudySession ss = new StudySession("x1", "2026-10-19", "09:00", "s1", "Integrales", 60, null, StudySession.ORIGEN_MANUAL);
         dm.addStudySession(ss);
         StudyLog crono = new StudyLog("cron_x1_" + java.time.LocalDate.now() + "_a", "s1", null, "Integrales",
                 java.time.LocalDate.now().toString(), "10:00", 30);

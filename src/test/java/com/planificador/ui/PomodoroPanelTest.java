@@ -51,7 +51,7 @@ class PomodoroPanelTest {
         DataManager dm = UiDatos.cargar(tmp);
         dm.setPomodoroSettings(new PomodoroSettings(1, 1, 2, 2));
         PomodoroPanel p = new PomodoroPanel(null);
-        p.cargarSesiones("lunes");
+        p.cargarSesiones(java.time.LocalDate.of(2026, 10, 19));
         p.sessionCombo.setSelectedIndex(1);                    // ss1: 60 min
         assertEquals("s1", p.selectedSession().getSubjectId());
         p.toggle();

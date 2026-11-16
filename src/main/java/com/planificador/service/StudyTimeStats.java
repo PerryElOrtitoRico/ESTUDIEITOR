@@ -42,10 +42,10 @@ public final class StudyTimeStats {
         return out;
     }
 
-    /** Minutos planeados por subjectId en la guía semanal: suma de durationMinutes. */
-    public static Map<String, Integer> plannedMinutesBySubject(List<StudySession> guide) {
+    /** Minutos planeados por subjectId en la semana que empieza en weekStart, según el plan por fecha. */
+    public static Map<String, Integer> plannedMinutesBySubject(List<StudySession> plan, LocalDate weekStart) {
         Map<String, Integer> out = new HashMap<>();
-        for (StudySession s : guide) {
+        for (StudySession s : PlanEstudio.deLaSemana(plan, weekStart)) {
             if (s.getSubjectId() == null) continue;
             out.merge(s.getSubjectId(), s.getDurationMinutes(), Integer::sum);
         }
@@ -55,7 +55,7 @@ public final class StudyTimeStats {
     /** Planeado contra estudiado de cada materia de subjectIds, en ese orden, para la semana que empieza en weekStart. */
     public static List<SubjectWeekTime> compareWeek(List<String> subjectIds, List<StudyLog> logs,
                                                     List<StudySession> guide, LocalDate weekStart) {
-        Map<String, Integer> planned = plannedMinutesBySubject(guide);
+        Map<String, Integer> planned = plannedMinutesBySubject(guide, weekStart);
         Map<String, Integer> actual = minutesBySubject(logs, weekStart);
         List<SubjectWeekTime> out = new ArrayList<>();
         for (String id : subjectIds) {
