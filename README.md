@@ -4,10 +4,12 @@ Aplicación nativa de escritorio desarrollada en **Java (Swing + FlatLaf)** para
 
 ## ✨ Funciones
 - **Hoy**: lo planeado para hoy y la **cuenta regresiva** de las fechas importantes de los próximos 30 días ("Primer parcial (Mecánica de Fluidos) en 6 días"; en rojo las de 7 días o menos).
-- **Guía semanal**, **Materias** (unidades y temas), **Fechas clave** y **Progreso**, como antes.
+- **Plan de estudio por fecha** (pestaña Guía): cada sesión tiene fecha, hora, materia, tema, minutos y resultado esperado. Se ve de a una **Semana** o de a un **Mes** (◀ ▶ y **Hoy**); en el mes, al elegir un día se ven sus sesiones. **Editar** deja cambiar la fecha (mueve la sesión). Marcar una sesión como hecha la deja en el Historial con la fecha de la sesión, y ya no vence al cambiar la semana.
+- **Importar plan (.ics)** (solo en la PC): lee el archivo de la skill `planificador-semanal` (por defecto `~/.local/share/planificador-semanal/estructura-semanal.ics`). Cada viñeta `• tema (ref), N min` con su `Resultado:` de un bloque `Estudio <Materia>` pasa a ser una sesión; `EXAMEN …` y `Consulta …` van a Fechas clave; el resto se ignora. Las materias se buscan sin importar tildes ni mayúsculas y las que faltan se crean. Lo anterior al día en que importás no se toca; de ese día en adelante se reemplazan solo las sesiones importadas que siguen pendientes (las hechas, las cronometradas y las cargadas a mano quedan). Antes de aplicar muestra un resumen con **Importar** y **Cancelar**.
+- **Materias** (unidades y temas), **Fechas clave** y **Progreso**, como antes (Progreso cuenta el plan de esta semana).
 - **🍅 Pomodoro** (botón en Hoy y en Tiempo): elegís materia y, si querés, tema; ciclos de 25 min de estudio y 5 de descanso, con un descanso largo de 15 cada 4 ciclos. Los cuatro valores se cambian con **⚙ Ajustes**. Al terminar cada fase el reloj se frena y suena un aviso. Cada ciclo de estudio terminado se guarda como sesión de estudio (`studyLogs`); saltear una fase no guarda nada.
 - **📝 Nota de la sesión**: en el Pomodoro y en el cronómetro hay un campo opcional ("hice 5 ejercicios de la guía 3") que se guarda con la sesión; en **Historial** se ve en la columna Nota y se cambia con **Editar nota…**.
-- **⏳ Tiempo**: por materia, lo estudiado con el Pomodoro en la semana elegida contra lo planeado en la guía semanal (suma de los minutos de la guía), y una tabla de las últimas 8 semanas.
+- **⏳ Tiempo**: por materia, lo estudiado con el Pomodoro en la semana elegida contra lo planeado en el plan de esa semana, y una tabla de las últimas 8 semanas.
 - **🎓 Cursada**: por materia cargás las reglas (asistencia mínima, nota para regularizar y para promocionar, cantidad de parciales, cuáles tienen recuperatorio y cuántas clases tiene el cuatrimestre), las notas de parciales, recuperatorios y TP, y la asistencia de cada clase. Calcula la condición (**promoción, regular, libre o en curso**) y cuánto falta ("Podés faltar 2 clases más", "Parcial 2: falta rendir (necesitás 6 para regularizar y 8 para promocionar)").
 
 ### Reglas de cursada que usa el cálculo
@@ -48,7 +50,8 @@ Los datos viven en una carpeta que sincroniza **Syncthing** con el celular y la 
 ~/Documentos/Carpeta personal/Estudieitor/Datos/
 ├── sesiones/<id>.json    una sesión de estudio (ciclo de Pomodoro, cronómetro o sesión de la guía hecha)
 ├── materias/<id>.json    una materia con sus unidades, temas y cursada
-├── guia/<id>.json        una sesión de la guía semanal
+├── plan/<id>.json        una sesión planeada del plan por fecha
+├── guia/                 grilla semanal vieja: ya no se lee ni se escribe (queda como estaba)
 ├── fechas/<id>.json      una fecha importante
 ├── ajustes/pomodoro.json ajustes del Pomodoro
 └── .stignore             "*.tmp": Syncthing no copia los temporales de escritura
@@ -153,9 +156,9 @@ PANEL_E2E_URL=http://localhost:8099 PANEL_E2E_TOKEN=demo mvn test -Dtest=PanelEx
 Para el celular y la tablet, con el mismo control que la PC. Lee y escribe la misma carpeta, así que lo que hacés en un lado aparece en el otro por Syncthing. Funciona sin internet y sin cuenta.
 
 Abajo hay cinco pestañas: **Hoy · Reloj · Guía · Historial · Más**.
-- **Hoy**: la cuenta regresiva de los próximos 30 días y las sesiones de la guía de hoy, para marcarlas, editarlas, borrarlas o largar su cronómetro (**▶ Cronómetro**).
+- **Hoy**: la cuenta regresiva de los próximos 30 días y las sesiones del plan para la fecha de hoy, por hora y con su resultado esperado, para marcarlas, editarlas, borrarlas o largar su cronómetro (**▶ Cronómetro**).
 - **Reloj**: Pomodoro y cronómetro con materia, tema y nota.
-- **Guía**: los 7 días con sus sesiones y un **+** por día.
+- **Guía**: el plan de la semana elegida (◀ **Hoy** ▶) con un **+** por día, o el del mes con **Ver mes**: al tocar un día se ven sus sesiones. Importar el `.ics` se hace en la PC; el plan llega por Syncthing.
 - **Historial**: el calendario del mes, con la nota editable de cada sesión.
 - **Más**: Materias (unidades y temas), Fechas clave, Progreso, Tiempo, Cursada (reglas, notas y asistencia) y Ajustes del Pomodoro.
 

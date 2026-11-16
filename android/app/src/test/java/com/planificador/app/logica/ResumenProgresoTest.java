@@ -19,9 +19,9 @@ class ResumenProgresoTest {
         u.getTopics().add(new Topic("t1", "Presión", true));
         u.getTopics().add(new Topic("t2", "Empuje", false));
         s.getUnits().add(u);
-        StudySession hecha = new StudySession("g1", "lunes", "m1", "A", 60, false);
+        StudySession hecha = new StudySession("g1", "2026-10-19", null, "m1", "A", 60, null, StudySession.ORIGEN_MANUAL);
         hecha.setCompleted(true);
-        StudySession pendiente = new StudySession("g2", "martes", "m1", "B", 30, false);
+        StudySession pendiente = new StudySession("g2", "2026-10-20", null, "m1", "B", 30, null, StudySession.ORIGEN_MANUAL);
         ResumenProgreso.Resumen r = ResumenProgreso.de(List.of(s, new Subject("m2", "Química", "#000000", "", "")),
                 List.of(hecha, pendiente));
         assertEquals(new ResumenProgreso.Resumen(90, 60, 2, 1, 2), r);

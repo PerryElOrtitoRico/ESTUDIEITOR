@@ -17,7 +17,10 @@ public class ProgresoFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         DataManager dm = DataManager.getInstance();
-        ResumenProgreso.Resumen r = ResumenProgreso.de(dm.getSubjects(), dm.getStudySessions());
+        // El plan de esta semana (el plan es por fecha).
+        java.util.List<com.planificador.model.StudySession> semana = com.planificador.service.PlanEstudio.deLaSemana(
+                dm.getStudySessions(), com.planificador.service.StudyTimeStats.weekStart(java.time.LocalDate.now()));
+        ResumenProgreso.Resumen r = ResumenProgreso.de(dm.getSubjects(), semana);
         int pct = r.temas() > 0 ? r.temasHechos() * 100 / r.temas() : 0;
         raiz.addView(Vistas.titulo(c, "Progreso"));
         raiz.addView(Vistas.texto(c, String.format(Locale.US, "Horas planificadas: %.1f h", r.minutosPlaneados() / 60.0)));
@@ -35,7 +38,7 @@ public class ProgresoFragment extends PantallaBase {
             String prof = s.getProfessor() == null || s.getProfessor().isEmpty() ? "Sin asignar" : s.getProfessor();
             raiz.addView(Vistas.tarjeta(c, false,
                     Vistas.subtitulo(c, s.getName()),
-                    Vistas.texto(c, "Profesor/a: " + prof + " · " + ResumenProgreso.minutosPorSemana(s.getId(), dm.getStudySessions()) + " min/semana"),
+                    Vistas.texto(c, "Profesor/a: " + prof + " · " + ResumenProgreso.minutosPorSemana(s.getId(), semana) + " min/semana"),
                     barra,
                     Vistas.texto(c, "Temas: " + t[1] + "/" + t[0] + " (" + p + "%)")));
         }

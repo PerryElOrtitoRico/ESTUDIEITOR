@@ -10,11 +10,12 @@ import com.planificador.model.StudySession;
 import com.planificador.model.Subject;
 import com.planificador.service.Countdown;
 import com.planificador.service.DataManager;
+import com.planificador.service.PlanEstudio;
 
 import java.time.LocalDate;
 import java.util.List;
 
-/** Hoy: la cuenta regresiva de las fechas de los próximos 30 días y las sesiones de la guía de hoy. */
+/** Hoy: la cuenta regresiva de las fechas de los próximos 30 días y las sesiones del plan para la fecha de hoy. */
 public class HoyFragment extends PantallaBase {
 
     @Override
@@ -39,12 +40,12 @@ public class HoyFragment extends PantallaBase {
 
         raiz.addView(Vistas.subtitulo(c, "Estudio de hoy"));
         boolean alguna = false;
-        for (StudySession s : dm.getStudySessions()) {
-            if (!dia.equalsIgnoreCase(s.getDayOfWeek())) continue;
+        // Lo planeado para la fecha de hoy, por hora.
+        for (StudySession s : PlanEstudio.delDia(dm.getStudySessions(), hoy)) {
             alguna = true;
             raiz.addView(SesionDialogo.tarjeta(c, s, this::refrescar, () -> ((MainActivity) requireActivity()).cronometroDe(s)));
         }
         if (!alguna) raiz.addView(Vistas.texto(c, "No tenés sesiones para hoy. Tocá \"Agregar estudio hoy\" para sumar una."));
-        raiz.addView(Vistas.boton(c, "Agregar estudio hoy", () -> SesionDialogo.abrir(c, null, dia, this::refrescar)));
+        raiz.addView(Vistas.boton(c, "Agregar estudio hoy", () -> SesionDialogo.abrir(c, null, hoy, this::refrescar)));
     }
 }

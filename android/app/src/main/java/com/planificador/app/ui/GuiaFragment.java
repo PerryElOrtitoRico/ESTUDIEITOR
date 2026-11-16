@@ -1,35 +1,126 @@
 package com.planificador.app.ui;
 
 import android.content.Context;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.planificador.app.logica.DiasSemana;
 import com.planificador.model.StudySession;
 import com.planificador.service.DataManager;
+import com.planificador.service.PlanEstudio;
 import com.planificador.service.StudyTimeStats;
 
-/** Guía semanal: los 7 días con sus sesiones planeadas. */
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+
+/** El plan de estudio por fecha, de a una semana o de a un mes. El plan se importa desde la PC y llega por Syncthing. */
 public class GuiaFragment extends PantallaBase {
+
+    private static final String[] MESES = {"Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
+            "Septiembre", "Octubre", "Noviembre", "Diciembre"};
+
+    /** Día de referencia y vista elegida: se conservan al cambiar de pestaña mientras la app siga abierta. */
+    private static LocalDate dia = LocalDate.now();
+    private static boolean verMes;
 
     @Override
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
+        raiz.addView(Vistas.titulo(c, "Plan de estudio"));
+        raiz.addView(Vistas.fila(c,
+                Vistas.boton(c, verMes ? "Ver semana" : "Ver mes", () -> {
+                    verMes = !verMes;
+                    refrescar();
+                }),
+                Vistas.boton(c, "◀", () -> mover(-1)),
+                Vistas.boton(c, "Hoy", () -> {
+                    dia = LocalDate.now();
+                    refrescar();
+                }),
+                Vistas.boton(c, "▶", () -> mover(1))));
+        if (verMes) mes(c, raiz);
+        else semana(c, raiz);
+    }
+
+    private void mover(int paso) {
+        dia = verMes ? dia.plusMonths(paso) : dia.plusWeeks(paso);
+        refrescar();
+    }
+
+    private void semana(Context c, LinearLayout raiz) {
+        LocalDate lunes = StudyTimeStats.weekStart(dia);
+        raiz.addView(Vistas.subtitulo(c, "Semana del " + corta(lunes) + " al " + corta(lunes.plusDays(6))));
+        for (int i = 0; i < 7; i++) dia(c, raiz, lunes.plusDays(i));
+    }
+
+    /** Encabezado de un día con su total y "+", y debajo sus sesiones. */
+    private void dia(Context c, LinearLayout raiz, LocalDate fecha) {
         MainActivity a = (MainActivity) requireActivity();
-        raiz.addView(Vistas.titulo(c, "Guía semanal"));
-        for (int i = 0; i < DiasSemana.CLAVES.length; i++) {
-            String dia = DiasSemana.CLAVES[i];
-            int total = 0;
-            for (StudySession s : DataManager.getInstance().getStudySessions()) {
-                if (dia.equalsIgnoreCase(s.getDayOfWeek())) total += s.getDurationMinutes();
-            }
-            raiz.addView(Vistas.fila(c,
-                    Vistas.subtitulo(c, DiasSemana.NOMBRES[i] + (total > 0 ? " · " + StudyTimeStats.formatMinutes(total) : "")),
-                    Vistas.boton(c, "+", () -> SesionDialogo.abrir(c, null, dia, this::refrescar))));
-            for (StudySession s : DataManager.getInstance().getStudySessions()) {
-                if (dia.equalsIgnoreCase(s.getDayOfWeek())) {
-                    raiz.addView(SesionDialogo.tarjeta(c, s, this::refrescar, () -> a.cronometroDe(s)));
-                }
-            }
+        List<StudySession> sesiones = PlanEstudio.delDia(DataManager.getInstance().getStudySessions(), fecha);
+        int total = PlanEstudio.minutos(sesiones);
+        String nombre = DiasSemana.NOMBRES[fecha.getDayOfWeek().getValue() - 1] + " " + corta(fecha)
+                + (fecha.equals(LocalDate.now()) ? " (hoy)" : "");
+        raiz.addView(Vistas.fila(c,
+                Vistas.subtitulo(c, nombre + (total > 0 ? " · " + StudyTimeStats.formatMinutes(total) : "")),
+                Vistas.boton(c, "+", () -> SesionDialogo.abrir(c, null, fecha, this::refrescar))));
+        for (StudySession s : sesiones) {
+            raiz.addView(SesionDialogo.tarjeta(c, s, this::refrescar, () -> a.cronometroDe(s)));
         }
+    }
+
+    private void mes(Context c, LinearLayout raiz) {
+        YearMonth mes = YearMonth.from(dia);
+        raiz.addView(Vistas.subtitulo(c, MESES[mes.getMonthValue() - 1] + " " + mes.getYear()));
+        List<StudySession> plan = DataManager.getInstance().getStudySessions();
+
+        GridLayout grilla = new GridLayout(c);
+        grilla.setColumnCount(7);
+        for (String d : DiasSemana.NOMBRES) {
+            TextView t = Vistas.texto(c, d.substring(0, 2));
+            t.setGravity(Gravity.CENTER);
+            grilla.addView(t, celda());
+        }
+        for (int i = 1; i < mes.atDay(1).getDayOfWeek().getValue(); i++) grilla.addView(new TextView(c), celda());
+        for (int n = 1; n <= mes.lengthOfMonth(); n++) {
+            LocalDate fecha = mes.atDay(n);
+            List<StudySession> delDia = PlanEstudio.delDia(plan, fecha);
+            boolean todasHechas = !delDia.isEmpty() && delDia.stream().allMatch(StudySession::isCompleted);
+            Button b = new Button(c);
+            b.setAllCaps(false);
+            b.setPadding(0, 0, 0, 0);
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.setTextSize(12);
+            b.setText(n + (delDia.isEmpty() ? "" : "\n" + PlanEstudio.minutos(delDia) + "'"));
+            if (todasHechas) b.setTextColor(Vistas.VERDE);
+            if (fecha.equals(dia)) b.setTypeface(null, android.graphics.Typeface.BOLD);
+            b.setAlpha(fecha.equals(dia) ? 1f : 0.75f);
+            b.setContentDescription(DiasSemana.NOMBRES[fecha.getDayOfWeek().getValue() - 1] + " " + corta(fecha) + ": "
+                    + delDia.size() + " sesiones, " + PlanEstudio.minutos(delDia) + " minutos"
+                    + (fecha.equals(dia) ? ", elegido" : ""));
+            b.setOnClickListener(v -> {
+                dia = fecha;
+                refrescar();
+            });
+            grilla.addView(b, celda());
+        }
+        raiz.addView(grilla);
+        dia(c, raiz, dia);
+    }
+
+    /** Siete columnas del mismo ancho. */
+    private static GridLayout.LayoutParams celda() {
+        GridLayout.LayoutParams p = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f));
+        p.width = 0;
+        return p;
+    }
+
+    private static String corta(LocalDate f) {
+        return f.getDayOfMonth() + "/" + f.getMonthValue();
     }
 }
