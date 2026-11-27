@@ -22,7 +22,7 @@ Aplicación nativa de escritorio desarrollada en **Java (Swing + FlatLaf)** para
 ## 🚀 Requisitos
 - Java JDK 21.
 - Maven 3.6+.
-- La librería `panel:sync-core:1.0.0-SNAPSHOT`, que no está en ningún repositorio público: vive en el repo `Panel` (`~/Escritorio/Hobbies/programacion/Proyectos/Panel`, rama `main`) y hay que instalarla en el Maven local antes de compilar. Desde la carpeta de ese repo:
+- La librería `panel:sync-core:1.0.0-SNAPSHOT`, que no está en ningún repositorio público: vive en el repo `Panel` (`~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL`, rama `main`) y hay que instalarla en el Maven local antes de compilar. Desde la carpeta de ese repo:
 
 ```bash
 mvn -q -pl sync-core -am install -DskipTests
@@ -143,7 +143,7 @@ La prueba **deja en el panel sus propios registros**, con ids y nombres únicos 
 Levantar un panel de demostración (en el repo `Panel`; usa una base temporal en el puerto 8099 con token `demo`, y se detiene con Ctrl+C):
 
 ```bash
-cd ~/Escritorio/Hobbies/programacion/Proyectos/Panel && scripts/demo.sh
+cd ~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL && scripts/demo.sh
 ```
 
 Correr la prueba contra ese panel, desde otra terminal y en la carpeta del Planificador:

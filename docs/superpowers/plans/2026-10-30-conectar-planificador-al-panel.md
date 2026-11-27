@@ -16,7 +16,7 @@ tags:
 
 **Spec:** [Diseño](Dise%C3%B1o.md), [Plan 1](Plan%201%20-%20Panel%20y%20sincronizaci%C3%B3n.md), [Plan 2](Plan%202%20-%20Conectar%20RUTINEITOR.md) y las decisiones de abajo. Contratos del servidor: `README.md` y `docs/detalle-json.md` del repo `Panel`.
 
-**Repos:** `~/Escritorio/Hobbies/programacion/Proyectos/Panel` (Tareas 1 y 2, rama `feature/cliente-compartido`), `.../ProyectoRutina` (Tarea 3, rama `refactor/cliente-compartido`) y `.../PlanificadorEstudio` (Tareas 4 a 7, rama `feature/panel`). Los tres son repositorios git y están en `main` limpios. Al empezar, copiar este plan a `docs/superpowers/plans/` del repo `PlanificadorEstudio`. Las tareas 1 y 2 van primero y se instalan con `mvn -q -pl sync-core -am install -DskipTests`.
+**Repos:** `~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL` (Tareas 1 y 2, rama `feature/cliente-compartido`), `.../ProyectoRutina` (Tarea 3, rama `refactor/cliente-compartido`) y `.../PlanificadorEstudio` (Tareas 4 a 7, rama `feature/panel`). Los tres son repositorios git y están en `main` limpios. Al empezar, copiar este plan a `docs/superpowers/plans/` del repo `PlanificadorEstudio`. Las tareas 1 y 2 van primero y se instalan con `mvn -q -pl sync-core -am install -DskipTests`.
 
 ## Decisiones de Franco
 - Estudio: **un registro por materia y día** (suma todos los ciclos, cronómetros y sesiones de la guía marcadas ese día).
@@ -56,7 +56,7 @@ tags:
 - Test: `sync-core/src/test/java/panel/cliente/*Test.java`
 
 **Interfaces:**
-- Consume: las clases equivalentes que ya existen en RUTINEITOR (`~/Escritorio/Hobbies/programacion/Proyectos/ProyectoRutina/src/main/java/com/rutina/panel/` y sus tests; solo lectura): `ConexionPanel`, `PanelCompartido`, `ValidacionConexion`, `NombreDispositivo`, `ClaveEjercicio`, y de `TextosPanel` solo la función `causa`.
+- Consume: las clases equivalentes que ya existen en RUTINEITOR (`~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PESEITOR/src/main/java/com/rutina/panel/` y sus tests; solo lectura): `ConexionPanel`, `PanelCompartido`, `ValidacionConexion`, `NombreDispositivo`, `ClaveEjercicio`, y de `TextosPanel` solo la función `causa`.
 - Produce: en el paquete `panel.cliente`, las mismas clases con la **misma API pública** que en RUTINEITOR (para que migrar sea cambiar importaciones): `ConexionPanel.abrir/guardarConfig/probarValores/activo/publicar/vaciarAhora/probar/url/dispositivo/pendientes/close`, `PanelCompartido(get/reemplazar/reabrir/close)`, `ValidacionConexion.errores(url, token)`, `NombreDispositivo.porDefecto(env)`, `Clave.de(texto)` (la regla de `ClaveEjercicio.de`, con la misma batería de pruebas), `TextosConexion.causa(Throwable)`. Además `ConfigPanel.inactiva()` y `ConexionPanel.inactiva()` públicos (reemplazan al truco de cargar la carpeta actual y al `abrir(null)` que lanzaba una excepción a propósito).
 
 - [ ] **Step 1:** portar los tests de las clases listadas (mismos nombres y aserciones, ajustando paquete) y agregar `configInactivaNoTieneNada`, `conexionInactivaNoCreaNada`, `claveCoincideConLaDeRutineitor` (los mismos casos de `ClaveEjercicioTest`).
