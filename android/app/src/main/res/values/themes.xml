@@ -1,110 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Tema rústico: grises, bordes de 1 dp, esquinas de 3 dp, botones planos. El oscuro sale de values-night/colors.xml. -->
-    <style name="Theme.Estudieitor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/foco</item>
-        <item name="colorPrimaryVariant">@color/foco</item>
-        <item name="colorOnPrimary">@color/campo</item>
-        <item name="colorSecondary">@color/foco</item>
-        <item name="colorOnSecondary">@color/campo</item>
-        <item name="colorSurface">@color/campo</item>
+<resources>
+    <!-- Material 3 con los colores de FrancOS (values/colors.xml y values-night/colors.xml). Sin color dinámico. -->
+    <style name="Theme.Estudieitor" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/acento</item>
+        <item name="colorOnPrimary">@color/sobre_acento</item>
+        <item name="colorPrimaryContainer">@color/lateral_elegida</item>
+        <item name="colorOnPrimaryContainer">@color/texto</item>
+        <item name="colorSecondary">@color/acento</item>
+        <item name="colorOnSecondary">@color/sobre_acento</item>
+        <!-- Indicador de la barra de navegación: gris, como la fila elegida de la barra lateral de la PC. -->
+        <item name="colorSecondaryContainer">@color/lateral_elegida</item>
+        <item name="colorOnSecondaryContainer">@color/texto</item>
+        <item name="colorTertiary">@color/acento</item>
+        <item name="colorOnTertiary">@color/sobre_acento</item>
+        <item name="colorTertiaryContainer">@color/lateral_elegida</item>
+        <item name="colorOnTertiaryContainer">@color/texto</item>
+        <item name="android:colorBackground">@color/contenido</item>
+        <item name="colorOnBackground">@color/texto</item>
+        <item name="colorSurface">@color/contenido</item>
         <item name="colorOnSurface">@color/texto</item>
+        <item name="colorSurfaceVariant">@color/lateral</item>
+        <item name="colorOnSurfaceVariant">@color/secundario</item>
+        <item name="colorSurfaceContainerLowest">@color/contenido</item>
+        <item name="colorSurfaceContainerLow">@color/fila_alternada</item>
+        <item name="colorSurfaceContainer">@color/lateral</item>
+        <item name="colorSurfaceContainerHigh">@color/lateral</item>
+        <item name="colorSurfaceContainerHighest">@color/lateral_elegida</item>
+        <!-- outline: bordes de campos y botones (necesitan 3:1); outlineVariant: separadores y tarjetas (LINEA). -->
+        <item name="colorOutline">@color/secundario</item>
+        <item name="colorOutlineVariant">@color/linea</item>
         <item name="colorError">@color/error</item>
-        <item name="android:colorBackground">@color/fondo</item>
-        <item name="android:windowBackground">@color/fondo</item>
-        <item name="android:textColorPrimary">@color/texto</item>
-        <item name="android:textColorSecondary">@color/secundario</item>
+        <item name="colorOnError">@color/sobre_error</item>
+        <item name="colorErrorContainer">@color/aviso_fondo</item>
+        <item name="colorOnErrorContainer">@color/error</item>
         <item name="android:textColorHint">@color/secundario</item>
-        <item name="colorControlNormal">@color/secundario</item>
-        <item name="colorControlActivated">@color/foco</item>
-        <item name="colorControlHighlight">@color/borde</item>
-        <item name="android:statusBarColor">@color/barra</item>
-        <item name="android:navigationBarColor">@color/barra</item>
-        <item name="android:windowLightStatusBar">@bool/barra_clara</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/barra_clara</item>
-        <item name="materialButtonStyle">@style/Widget.Estudieitor.Boton</item>
         <item name="editTextStyle">@style/Widget.Estudieitor.Campo</item>
-        <item name="spinnerStyle">@style/Widget.Estudieitor.Desplegable</item>
-        <item name="tabStyle">@style/Widget.Estudieitor.Pestanas</item>
-        <item name="shapeAppearanceSmallComponent">@style/Forma.Estudieitor</item>
-        <item name="shapeAppearanceMediumComponent">@style/Forma.Estudieitor</item>
-        <item name="shapeAppearanceLargeComponent">@style/Forma.Estudieitor</item>
     </style>
 
-    <!-- Botón plano: borde fino, esquinas casi rectas, sin sombra ni mayúsculas -->
-    <style name="Widget.Estudieitor.Boton" parent="Widget.MaterialComponents.Button.OutlinedButton">
-        <item name="cornerRadius">3dp</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">@color/borde</item>
-        <item name="backgroundTint">@color/barra</item>
-        <item name="android:textColor">@color/texto</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="rippleColor">@color/borde</item>
-    </style>
-
-    <!-- Campo de texto: fondo claro/oscuro, borde de 1 dp y azul con foco -->
+    <!-- Campo de texto con el aspecto del campo delineado de Material 3 (borde outline, primary con foco). -->
     <style name="Widget.Estudieitor.Campo" parent="Widget.AppCompat.EditText">
         <item name="android:background">@drawable/fondo_campo</item>
         <item name="android:textColor">@color/texto</item>
         <item name="android:textColorHint">@color/secundario</item>
-        <item name="android:padding">8dp</item>
-        <item name="android:minHeight">40dp</item>
-    </style>
-
-    <!-- Desplegable con el mismo borde -->
-    <style name="Widget.Estudieitor.Desplegable" parent="Widget.AppCompat.Spinner">
-        <item name="android:background">@drawable/fondo_desplegable</item>
-        <item name="android:popupBackground">@color/campo</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">28dp</item>
-    </style>
-
-    <!-- Pestañas: grises, sin mayúsculas, subrayado azul en la elegida -->
-    <style name="Widget.Estudieitor.Pestanas" parent="Widget.MaterialComponents.TabLayout">
-        <item name="android:background">@color/barra</item>
-        <item name="tabIndicatorColor">@color/foco</item>
-        <item name="tabIndicatorHeight">2dp</item>
-        <item name="tabTextColor">@color/secundario</item>
-        <item name="tabSelectedTextColor">@color/texto</item>
-        <item name="tabRippleColor">@color/borde</item>
-        <item name="tabTextAppearance">@style/Estudieitor.TextoPestana</item>
-        <item name="tabMode">fixed</item>
-        <item name="tabGravity">fill</item>
-    </style>
-
-    <style name="Estudieitor.TextoPestana" parent="TextAppearance.MaterialComponents.Button">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">15sp</item>
-    </style>
-
-    <!-- Esquinas casi rectas (3 dp) en todo -->
-    <style name="Forma.Estudieitor" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">3dp</item>
-    </style>
-
-    <style name="Estudieitor.Etiqueta" parent="TextAppearance.AppCompat.Body1">
-        <item name="android:textColor">@color/secundario</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:layout_marginTop">12dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
-    </style>
-
-    <style name="Estudieitor.SubtituloBarra" parent="TextAppearance.AppCompat.Small">
-        <item name="android:textColor">@color/secundario</item>
-        <item name="android:textSize">13sp</item>
-    </style>
-
-    <!-- Texto de la barra superior -->
-    <style name="Estudieitor.TituloBarra" parent="TextAppearance.AppCompat.Title">
-        <item name="android:textColor">@color/texto</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
     </style>
 </resources>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Campo: fondo y borde de 1 dp; azul con foco -->
+<!-- Campo delineado: borde de 1 dp (2 dp y acento con foco), esquinas de 4 dp como Material 3. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/campo" />
-            <stroke android:width="1dp" android:color="@color/foco" />
-            <corners android:radius="3dp" />
+            <solid android:color="@color/contenido" />
+            <stroke android:width="2dp" android:color="@color/acento" />
+            <corners android:radius="4dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/campo" />
-            <stroke android:width="1dp" android:color="@color/borde" />
-            <corners android:radius="3dp" />
+            <solid android:color="@color/contenido" />
+            <stroke android:width="1dp" android:color="@color/secundario" />
+            <corners android:radius="4dp" />
         </shape>
     </item>
 </selector>

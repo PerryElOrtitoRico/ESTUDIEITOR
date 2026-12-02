@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de FrancOS (PANEL/francos-ui, Paleta) en claro. El acento de ESTUDIEITOR es azul; donde va letra blanca
+     se usa la variante «para texto» (#0040DD). -->
 <resources>
-    <!-- Grises de FlatLaf Light -->
-    <color name="fondo">#F2F2F2</color>
-    <color name="barra">#E4E4E4</color>
-    <color name="campo">#FFFFFF</color>
-    <color name="borde">#BDBDBD</color>
-    <color name="texto">#222222</color>
-    <color name="secundario">#555555</color>
-    <color name="foco">#1E5BD8</color>
-    <color name="error">#C62828</color>
-
-    <!-- Los cuatro discos del ícono: lo único con color -->
-    <color name="disco_rojo">#E53935</color>
-    <color name="disco_amarillo">#FDD835</color>
-    <color name="disco_azul">#1E5BD8</color>
-    <color name="disco_verde">#43A047</color>
+    <color name="acento">#0040DD</color>
+    <color name="sobre_acento">#FFFFFF</color>
+    <color name="acento_vivo">#007AFF</color>
+    <color name="contenido">#FFFFFF</color>
+    <color name="fila_alternada">#F5F5F7</color>
+    <color name="lateral">#ECECEE</color>
+    <color name="lateral_elegida">#D9D9DC</color>
+    <color name="linea">#E5E5E8</color>
+    <color name="texto">#1D1D1F</color>
+    <color name="secundario">#636366</color>
+    <color name="error">#D70015</color>
+    <color name="sobre_error">#FFFFFF</color>
+    <color name="exito">#1F7A35</color>
+    <color name="aviso_fondo">#FFF1D6</color>
+    <color name="aviso_texto">#8A5300</color>
 </resources>
