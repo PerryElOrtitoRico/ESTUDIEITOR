@@ -1,5 +1,7 @@
 package com.planificador.ui;
 
+import com.francos.ui.EstadoVacio;
+
 import com.planificador.model.ImportantDate;
 import com.planificador.model.Subject;
 import com.planificador.service.Countdown;
@@ -26,18 +28,7 @@ public class DatesPanel extends JPanel {
     }
 
     private void initUI() {
-        JPanel header = new JPanel(new BorderLayout());
-        JLabel title = new JLabel("Fechas Importantes (Parciales, TPs y Finales)");
-        title.setFont(new Font("SansSerif", Font.BOLD, 20));
-
-        JButton addBtn = new JButton("Agregar Fecha");
-        addBtn.setFocusPainted(false);
-        addBtn.addActionListener(e -> showAddDialog());
-
-        header.add(title, BorderLayout.WEST);
-        header.add(addBtn, BorderLayout.EAST);
-        add(header, BorderLayout.NORTH);
-
+        // El título y «Agregar fecha» están en la barra de herramientas de la ventana.
         datesList = new JPanel();
         datesList.setLayout(new BoxLayout(datesList, BoxLayout.Y_AXIS));
         JScrollPane scrollPane = new JScrollPane(datesList);
@@ -53,9 +44,9 @@ public class DatesPanel extends JPanel {
         List<ImportantDate> list = DataManager.getInstance().getImportantDates();
 
         if (list.isEmpty()) {
-            JPanel emptyPanel = new JPanel();
-            emptyPanel.add(new JLabel("<html><font color='gray'>No hay fechas importantes registradas.</font></html>"));
-            datesList.add(emptyPanel);
+            datesList.add(new EstadoVacio("Sin fechas clave",
+                    "Anotá parciales, TP y finales: la pantalla «Hoy» te muestra cuántos días faltan.",
+                    "Agregar fecha", this::agregarFecha));
         } else {
             for (ImportantDate d : list) {
                 Subject s = DataManager.getInstance().getSubjectById(d.getSubjectId());
@@ -63,16 +54,13 @@ public class DatesPanel extends JPanel {
 
                 JPanel card = new JPanel(new BorderLayout());
                 card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 65));
-                card.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor")),
-                        BorderFactory.createEmptyBorder(10, 12, 10, 12)
-                ));
+                card.setBorder(Estilo.tarjeta(10, 12));
 
                 Long daysRem = Countdown.daysUntil(d.getDate(), LocalDate.now());
                 String daysText = daysRem == null ? "Fecha inválida"
                         : daysRem == 0 ? "¡Hoy!" : (daysRem > 0 ? "Faltan " + daysRem + " días" : "Pasó hace " + Math.abs(daysRem) + " días");
 
-                JLabel lbl = new JLabel("<html><b>" + d.getTitle() + "</b> (" + subName + ") - Fecha: " + d.getDate() + " | <font color='#e11d48'><b>" + daysText + "</b></font></html>");
+                JLabel lbl = new JLabel("<html><b>" + d.getTitle() + "</b> (" + subName + ") - Fecha: " + d.getDate() + " | <font color='" + (daysRem != null && daysRem >= 0 && daysRem <= 7 ? Estilo.urgente() : Estilo.gris()) + "'><b>" + daysText + "</b></font></html>");
                 card.add(lbl, BorderLayout.CENTER);
 
                 JButton delBtn = new JButton("Eliminar");
@@ -95,7 +83,8 @@ public class DatesPanel extends JPanel {
         datesList.repaint();
     }
 
-    private void showAddDialog() {
+    /** La acción principal de Fechas clave (botón de la barra de herramientas). */
+    void agregarFecha() {
         JTextField titleField = new JTextField();
         JTextField dateField = new JTextField(LocalDate.now().toString());
         JComboBox<String> typeCombo = new JComboBox<>(new String[]{"parcial", "final", "tp", "entrega"});

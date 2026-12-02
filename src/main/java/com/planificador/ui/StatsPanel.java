@@ -1,5 +1,9 @@
 package com.planificador.ui;
 
+import com.francos.ui.EstadoVacio;
+import com.francos.ui.Recuadro;
+import com.francos.ui.TemaFrancOS;
+
 import com.planificador.model.StudySession;
 import com.planificador.model.Subject;
 import com.planificador.model.Topic;
@@ -26,10 +30,6 @@ public class StatsPanel extends JPanel {
     }
 
     private void initUI() {
-        JLabel title = new JLabel("Progreso General y Estadísticas de Estudio");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-        add(title, BorderLayout.NORTH);
-
         statsContent = new JPanel();
         statsContent.setLayout(new BoxLayout(statsContent, BoxLayout.Y_AXIS));
         JScrollPane scrollPane = new JScrollPane(statsContent);
@@ -51,7 +51,6 @@ public class StatsPanel extends JPanel {
 
         // Metric summary grid
         JPanel metricsGrid = new JPanel(new GridLayout(1, 4, 10, 10));
-        metricsGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 80));
 
         int totalSessions = sessions.size();
         int completedSessions = (int) sessions.stream().filter(StudySession::isCompleted).count();
@@ -70,31 +69,34 @@ public class StatsPanel extends JPanel {
         }
         int overallSyllabusPercent = totalTopicsCount > 0 ? (completedTopicsCount * 100 / totalTopicsCount) : 0;
 
-        metricsGrid.add(createMetricCard("Horas Planificadas", String.format("%.1f hrs", totalMinutesPlanned / 60.0)));
-        metricsGrid.add(createMetricCard("Horas Completadas", String.format("%.1f hrs", totalMinutesCompleted / 60.0)));
-        metricsGrid.add(createMetricCard("Temas Dominados", completedTopicsCount + " / " + totalTopicsCount + " (" + overallSyllabusPercent + "%)"));
-        metricsGrid.add(createMetricCard("Materias Activas", String.valueOf(subjects.size())));
+        if (subjects.isEmpty()) {
+            // Primer arranque: sin materias no hay nada que medir.
+            statsContent.add(new EstadoVacio("Todavía no hay progreso para mostrar",
+                    "Acá ves las horas planificadas y hechas de la semana y el avance de cada materia según los temas que tildes.",
+                    mainFrame == null ? null : "Cargar materias", mainFrame == null ? null : () -> mainFrame.showCard("MATERIAS")));
+            statsContent.revalidate();
+            statsContent.repaint();
+            return;
+        }
+        metricsGrid.add(createMetricCard("Planificado esta semana", String.format("%.1f", totalMinutesPlanned / 60.0), "h"));
+        metricsGrid.add(createMetricCard("Hecho esta semana", String.format("%.1f", totalMinutesCompleted / 60.0), "h"));
+        metricsGrid.add(createMetricCard("Temas dominados", completedTopicsCount + " de " + totalTopicsCount, overallSyllabusPercent + " %"));
+        metricsGrid.add(createMetricCard("Materias activas", String.valueOf(subjects.size()), null));
+        metricsGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, metricsGrid.getPreferredSize().height));
+        metricsGrid.setAlignmentX(LEFT_ALIGNMENT);
 
         statsContent.add(metricsGrid);
         statsContent.add(Box.createRigidArea(new Dimension(0, 20)));
 
-        JLabel sectionTitle = new JLabel("Avance Detallado por Materia Activa");
-        sectionTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
+        JLabel sectionTitle = new JLabel("Avance por materia");
+        sectionTitle.setFont(TemaFrancOS.letra(14f, Font.BOLD));
         statsContent.add(sectionTitle);
         statsContent.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        if (subjects.isEmpty()) {
-            JPanel emptyCard = new JPanel();
-            emptyCard.add(new JLabel("<html><font color='gray'>No hay materias registradas actualmente. Al agregar o borrar materias, esta lista se actualiza automáticamente.</font></html>"));
-            statsContent.add(emptyCard);
-        } else {
+        {
             for (Subject sub : subjects) {
                 JPanel card = new JPanel(new BorderLayout(10, 10));
-                card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
-                card.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor"), 1),
-                        BorderFactory.createEmptyBorder(12, 15, 12, 15)
-                ));
+                card.setBorder(Estilo.tarjeta(12, 15));
 
                 int progress = (int) sub.getProgressPercentage();
 
@@ -112,7 +114,7 @@ public class StatsPanel extends JPanel {
                         .mapToInt(StudySession::getDurationMinutes)
                         .sum();
 
-                JLabel subHeader = new JLabel("<html><b><font size='3'>" + sub.getName() + "</font></b> &nbsp;<font color='gray'>Profesor: " + (sub.getProfessor().isEmpty() ? "Sin asignar" : sub.getProfessor()) + " | " + subPlannedMins + " min/semana</font></html>");
+                JLabel subHeader = new JLabel("<html><b><font size='3'>" + sub.getName() + "</font></b> &nbsp;<font color='" + Estilo.gris() + "'>Profesor: " + (sub.getProfessor().isEmpty() ? "Sin asignar" : sub.getProfessor()) + " | " + subPlannedMins + " min/semana</font></html>");
 
                 JProgressBar bar = new JProgressBar(0, 100);
                 bar.setValue(progress);
@@ -127,6 +129,8 @@ public class StatsPanel extends JPanel {
 
                 card.add(subHeader, BorderLayout.NORTH);
                 card.add(centerContainer, BorderLayout.CENTER);
+                card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
+                card.setAlignmentX(LEFT_ALIGNMENT);
 
                 statsContent.add(card);
                 statsContent.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -137,25 +141,9 @@ public class StatsPanel extends JPanel {
         statsContent.repaint();
     }
 
-    private JPanel createMetricCard(String title, String value) {
-        JPanel p = new JPanel();
-        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor"), 1),
-                BorderFactory.createEmptyBorder(10, 12, 10, 12)
-        ));
-
-        JLabel tLbl = new JLabel(title);
-        tLbl.setForeground(UIManager.getColor("Label.disabledForeground"));
-
-        JLabel vLbl = new JLabel(value);
-        vLbl.setFont(new Font("SansSerif", Font.BOLD, 18));
-        
-
-        p.add(tLbl);
-        p.add(Box.createRigidArea(new Dimension(0, 4)));
-        p.add(vLbl);
-
-        return p;
+    private JComponent createMetricCard(String title, String value, String unit) {
+        Recuadro r = new Recuadro(title);
+        r.setValor(value, unit);
+        return r;
     }
 }

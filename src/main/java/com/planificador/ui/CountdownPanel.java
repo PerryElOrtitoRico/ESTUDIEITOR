@@ -1,5 +1,9 @@
 package com.planificador.ui;
 
+import com.francos.ui.TemaFrancOS;
+
+import com.francos.ui.Paleta;
+
 import com.planificador.model.ImportantDate;
 import com.planificador.model.Subject;
 import com.planificador.service.Countdown;
@@ -14,7 +18,7 @@ import java.util.List;
 public class CountdownPanel extends JPanel {
 
     static final int DIAS = 30;
-    static final Color URGENTE = new Color(0xE53935);   // 7 días o menos
+    static Color urgente() { return TemaFrancOS.color(Paleta.Estado.ERROR); }   // 7 días o menos
     static Color normal() { return UIManager.getColor("Label.foreground"); }
 
     public CountdownPanel() {
@@ -44,7 +48,7 @@ public class CountdownPanel extends JPanel {
                 String nombre = s != null ? s.getName() : null;
                 JLabel l = new JLabel("⏳ " + Countdown.text(d, nombre, today));
                 Long n = Countdown.daysUntil(d.getDate(), today);
-                l.setForeground(n != null && n <= 7 ? URGENTE : normal());
+                l.setForeground(n != null && n <= 7 ? urgente() : normal());
                 add(l);
             }
         }

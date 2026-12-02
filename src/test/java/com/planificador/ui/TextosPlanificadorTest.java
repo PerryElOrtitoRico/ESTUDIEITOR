@@ -82,4 +82,20 @@ class TextosPlanificadorTest {
         assertEquals(TextosPlanificador.notaInactiva(),
                 TextosPlanificador.borradosConfirmados(new Resumen(false, 0, 0, 0), 0));
     }
+
+    @Test
+    void horasDeLaSemana() {
+        assertEquals("6 de 10 h esta semana", TextosPlanificador.horasSemana(360, 600));
+        assertEquals("1,5 de 2 h esta semana", TextosPlanificador.horasSemana(90, 120));
+        assertEquals("0 de 0,8 h esta semana", TextosPlanificador.horasSemana(0, 45));
+        assertEquals("Sin estudio planificado esta semana", TextosPlanificador.horasSemana(0, 0));
+    }
+
+    @Test
+    void avisoDeLaBarra() {
+        assertEquals(null, TextosPlanificador.aviso(0, 0));
+        assertEquals("1 copia en conflicto", TextosPlanificador.aviso(1, 0));
+        assertEquals("Panel: 2 envíos esperando", TextosPlanificador.aviso(0, 2));
+        assertEquals("3 copias en conflicto · Panel: 1 envío esperando", TextosPlanificador.aviso(3, 1));
+    }
 }

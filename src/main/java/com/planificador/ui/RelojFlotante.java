@@ -1,5 +1,7 @@
 package com.planificador.ui;
 
+import com.francos.ui.TemaFrancOS;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -12,7 +14,7 @@ final class RelojFlotante extends JWindow {
         super();
         setAlwaysOnTop(true);
         setFocusableWindowState(false);   // no le saca el foco a lo que se esté usando
-        texto.setFont(new Font("SansSerif", Font.BOLD, 22));
+        texto.setFont(TemaFrancOS.letra(22f, Font.BOLD));
         texto.setOpaque(true);
         texto.setBackground(new Color(30, 30, 30, 235));
         texto.setForeground(Color.WHITE);

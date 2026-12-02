@@ -1,5 +1,9 @@
 package com.planificador.ui;
 
+import com.francos.ui.EstadoVacio;
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
+
 import com.planificador.model.AttendanceRecord;
 import com.planificador.model.CourseTracking;
 import com.planificador.model.Evaluation;
@@ -22,6 +26,7 @@ public class CoursePanel extends JPanel {
 
     private final MainWindow mainFrame;
     private List<Subject> subjects = new ArrayList<>();
+    private final CardLayout cartas = new CardLayout();
     final DefaultListModel<String> subjectNames = new DefaultListModel<>();
     final JList<String> subjectList = new JList<>(subjectNames);
     final JLabel conditionLabel = new JLabel(" ");
@@ -32,20 +37,22 @@ public class CoursePanel extends JPanel {
 
     public CoursePanel(MainWindow mainFrame) {
         this.mainFrame = mainFrame;
-        setLayout(new BorderLayout(15, 15));
+        // Dos cartas: la cursada de la materia elegida o, sin materias, el estado vacío que manda a «Materias».
+        setLayout(cartas);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-
-        JLabel title = new JLabel("Seguimiento de Cursada");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-        add(title, BorderLayout.NORTH);
+        JPanel datos = new JPanel(new BorderLayout(15, 15));
+        add(datos, "datos");
+        add(new EstadoVacio("Sin materias para seguir",
+                "Cargá una materia en «Materias» y acá llevás sus notas, asistencia y si vas a promoción, regular o libre.",
+                mainFrame == null ? null : "Cargar materias", mainFrame == null ? null : () -> mainFrame.showCard("MATERIAS")), "vacio");
 
         subjectList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         subjectList.addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) showSubject(); });
         JScrollPane listScroll = new JScrollPane(subjectList);
         listScroll.setPreferredSize(new Dimension(220, 0));
-        add(listScroll, BorderLayout.WEST);
+        datos.add(listScroll, BorderLayout.WEST);
 
-        conditionLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
+        conditionLabel.setFont(TemaFrancOS.letra(22f, Font.BOLD));
         statusPanel.setLayout(new BoxLayout(statusPanel, BoxLayout.Y_AXIS));
         JPanel status = new JPanel(new BorderLayout(0, 6));
         status.add(conditionLabel, BorderLayout.NORTH);
@@ -94,7 +101,7 @@ public class CoursePanel extends JPanel {
         statusWithBtn.add(rulesBox, BorderLayout.EAST);
         right.add(statusWithBtn, BorderLayout.NORTH);
         right.add(tables, BorderLayout.CENTER);
-        add(right, BorderLayout.CENTER);
+        datos.add(right, BorderLayout.CENTER);
 
         refresh();
     }
@@ -105,6 +112,7 @@ public class CoursePanel extends JPanel {
         subjectNames.clear();
         for (Subject s : subjects) subjectNames.addElement(s.getName());
         if (!subjects.isEmpty()) subjectList.setSelectedIndex(Math.min(sel, subjects.size() - 1));
+        cartas.show(this, subjects.isEmpty() ? "vacio" : "datos");
         showSubject();
     }
 
@@ -129,7 +137,7 @@ public class CoursePanel extends JPanel {
                 // HTML con ancho fijo: las líneas largas se parten en vez de cortarse
                 JLabel l = new JLabel("<html><div style='width:330px'>" + lines.get(i) + "</div></html>");
                 if (i == 0) {
-                    l.setFont(new Font("SansSerif", Font.BOLD, 15));
+                    l.setFont(TemaFrancOS.letra(14f, Font.BOLD));
                     if (s.getCourse() != null) l.setForeground(conditionColor(CourseStatusCalculator.evaluate(t).condition()));
                 }
                 statusPanel.add(l);
@@ -175,10 +183,10 @@ public class CoursePanel extends JPanel {
 
     static Color conditionColor(CourseCondition c) {
         return switch (c) {
-            case PROMOCION -> new Color(0x43A047);
-            case REGULAR -> new Color(0x1E5BD8);
-            case LIBRE -> new Color(0xE53935);
-            case EN_CURSO -> new Color(0xF9A825);
+            case PROMOCION -> TemaFrancOS.color(Paleta.Estado.EXITO);
+            case REGULAR -> TemaFrancOS.acento().texto();
+            case LIBRE -> TemaFrancOS.color(Paleta.Estado.ERROR);
+            case EN_CURSO -> TemaFrancOS.color(Paleta.Estado.AVISO_TEXTO);
         };
     }
 

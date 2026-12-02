@@ -33,15 +33,7 @@ public class StudyTimePanel extends JPanel {
         setLayout(new BorderLayout(15, 15));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        JPanel header = new JPanel(new BorderLayout());
-        JLabel title = new JLabel("Tiempo por Materia");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-        header.add(title, BorderLayout.WEST);
-        JButton pomodoroBtn = new JButton("Pomodoro");
-        pomodoroBtn.setFocusPainted(false);
-        pomodoroBtn.addActionListener(e -> PomodoroDialog.mostrar(mainFrame));
-        header.add(pomodoroBtn, BorderLayout.EAST);
-
+        // El título y «Pomodoro» están en la barra de herramientas de la ventana.
         JPanel weekNav = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         JButton prev = new JButton("◀");
         JButton next = new JButton("▶");
@@ -54,10 +46,7 @@ public class StudyTimePanel extends JPanel {
         weekNav.add(next);
         weekNav.add(today);
 
-        JPanel top = new JPanel(new BorderLayout(0, 10));
-        top.add(header, BorderLayout.NORTH);
-        top.add(weekNav, BorderLayout.SOUTH);
-        add(top, BorderLayout.NORTH);
+        add(weekNav, BorderLayout.NORTH);
 
         JPanel tables = new JPanel(new GridLayout(2, 1, 0, 15));
         tables.add(titled("Semana elegida: planeado (guía semanal) y estudiado", weekTable));

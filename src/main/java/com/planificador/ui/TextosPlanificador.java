@@ -58,4 +58,24 @@ final class TextosPlanificador {
                   + "se mandarán cuando vuelva la conexión."
                 : "Se borraron " + resumen.borrados() + " registros del panel.";
     }
+
+    /** Contexto de la barra de herramientas: «6 de 10 h esta semana» (horas hechas de las planificadas). */
+    static String horasSemana(int minutosHechos, int minutosPlanificados) {
+        if (minutosPlanificados <= 0) return "Sin estudio planificado esta semana";
+        return horas(minutosHechos) + " de " + horas(minutosPlanificados) + " h esta semana";
+    }
+
+    private static String horas(int minutos) {
+        return minutos % 60 == 0 ? String.valueOf(minutos / 60)
+                : String.format(java.util.Locale.ROOT, "%.1f", minutos / 60.0).replace('.', ',');
+    }
+
+    /** Píldora ámbar de la barra de herramientas; null si no hay nada que avisar. */
+    static String aviso(int conflictos, int pendientesPanel) {
+        String c = conflictos <= 0 ? null : conflictos == 1 ? "1 copia en conflicto" : conflictos + " copias en conflicto";
+        String p = pendientesPanel <= 0 ? null
+                : "Panel: " + pendientesPanel + (pendientesPanel == 1 ? " envío esperando" : " envíos esperando");
+        if (c != null && p != null) return c + " · " + p;
+        return c != null ? c : p;
+    }
 }

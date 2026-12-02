@@ -1,5 +1,7 @@
 package com.planificador.ui;
 
+import com.francos.ui.TemaFrancOS;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -40,7 +42,7 @@ public class TimerDialog extends JDialog {
 
         JPanel centerPanel = new JPanel(new GridBagLayout());
         timerLabel = new JLabel(formatTime(secondsRemaining));
-        timerLabel.setFont(new Font("SansSerif", Font.BOLD, 48));
+        timerLabel.setFont(TemaFrancOS.letra(48f, Font.BOLD));
         centerPanel.add(timerLabel);
         add(centerPanel, BorderLayout.CENTER);
         JPanel notaPanel = new JPanel(new BorderLayout(6, 0));

@@ -1,5 +1,7 @@
 package com.planificador.ui;
 
+import com.francos.ui.TemaFrancOS;
+
 import com.planificador.model.PomodoroSettings;
 import com.planificador.model.StudyLog;
 import com.planificador.model.StudySession;
@@ -67,8 +69,8 @@ public class PomodoroPanel extends JPanel {
         choose.add(noteField);
         add(choose, BorderLayout.NORTH);
 
-        timeLabel.setFont(new Font("SansSerif", Font.BOLD, 56));
-        phaseLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        timeLabel.setFont(TemaFrancOS.letra(56f, Font.BOLD));
+        phaseLabel.setFont(TemaFrancOS.letra(16f, Font.BOLD));
         JPanel center = new JPanel(new GridLayout(4, 1));
         center.add(phaseLabel);
         center.add(timeLabel);

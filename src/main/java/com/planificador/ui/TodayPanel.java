@@ -1,5 +1,6 @@
 package com.planificador.ui;
 
+import com.francos.ui.EstadoVacio;
 import com.planificador.model.StudySession;
 import com.planificador.model.Subject;
 import com.planificador.service.DataManager;
@@ -15,7 +16,6 @@ import java.util.stream.Collectors;
 public class TodayPanel extends JPanel {
     private MainWindow mainFrame;
     private JPanel sessionsListPanel;
-    private JLabel headerLabel;
     private CountdownPanel countdownPanel;
 
     public TodayPanel() {
@@ -30,15 +30,8 @@ public class TodayPanel extends JPanel {
     }
 
     private void initUI() {
-        JPanel topHeader = new JPanel(new BorderLayout());
-        headerLabel = new JLabel("Plan de Estudio de Hoy");
-        headerLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
-
+        // El título y «Agregar estudio» están en la barra de herramientas de la ventana.
         JPanel rightBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-
-        JButton addTodayBtn = new JButton("Agregar Estudio Hoy");
-        addTodayBtn.setFocusPainted(false);
-        addTodayBtn.addActionListener(e -> showAddTodaySessionDialog());
 
         JButton timerBtn = new JButton("⏱Cronómetro");
         timerBtn.setFocusPainted(false);
@@ -51,18 +44,14 @@ public class TodayPanel extends JPanel {
         pomodoroBtn.setFocusPainted(false);
         pomodoroBtn.addActionListener(e -> PomodoroDialog.mostrar(mainFrame));
 
-        rightBtns.add(addTodayBtn);
         rightBtns.add(pomodoroBtn);
         rightBtns.add(timerBtn);
 
-        topHeader.add(headerLabel, BorderLayout.WEST);
-        topHeader.add(rightBtns, BorderLayout.EAST);
-
-        // Cuenta regresiva de las fechas importantes, debajo del título
+        // Cuenta regresiva de las fechas importantes a la izquierda; cronómetros a la derecha
         countdownPanel = new CountdownPanel();
-        JPanel north = new JPanel(new BorderLayout(0, 6));
-        north.add(topHeader, BorderLayout.NORTH);
+        JPanel north = new JPanel(new BorderLayout(12, 0));
         north.add(countdownPanel, BorderLayout.CENTER);
+        north.add(rightBtns, BorderLayout.EAST);
         add(north, BorderLayout.NORTH);
 
         sessionsListPanel = new JPanel();
@@ -92,15 +81,13 @@ public class TodayPanel extends JPanel {
         if (countdownPanel != null) countdownPanel.refresh();
         sessionsListPanel.removeAll();
 
-        String todayName = getTodayDayKey();
-
         // Lo planeado para la fecha de hoy, por hora.
         List<StudySession> todaySessions = PlanEstudio.delDia(DataManager.getInstance().getStudySessions(), LocalDate.now());
 
         if (todaySessions.isEmpty()) {
-            JPanel emptyBox = new JPanel();
-            emptyBox.add(new JLabel("¡No tienes sesiones programadas para hoy (" + todayName + ")! Presiona 'Agregar Estudio Hoy' para agregar una."));
-            sessionsListPanel.add(emptyBox);
+            sessionsListPanel.add(new EstadoVacio("Hoy no tenés estudio planificado",
+                    "Acá aparece lo que planificaste para hoy, por hora. Agregá una sesión o armá la semana en «Guía semanal».",
+                    "Agregar estudio", this::agregarHoy));
         } else {
             for (StudySession session : todaySessions) {
                 Subject sub = DataManager.getInstance().getSubjectById(session.getSubjectId());
@@ -108,12 +95,9 @@ public class TodayPanel extends JPanel {
 
                 JPanel card = new JPanel(new BorderLayout(10, 10));
 
-                card.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(session.isCompleted() ? new Color(0x43A047) : UIManager.getColor("Component.borderColor"), 1),
-                        BorderFactory.createEmptyBorder(10, 15, 10, 15)
-                ));
+                card.setBorder(Estilo.tarjeta(10, 15));
 
-                JCheckBox chk = new JCheckBox(WeeklyPanel.textoSesion(session, false));
+                JCheckBox chk = Estilo.casilla(new JCheckBox(WeeklyPanel.textoSesion(session, false)));
                 chk.setSelected(session.isCompleted());
                 chk.setOpaque(false);
                 chk.addActionListener(e -> {
@@ -155,7 +139,8 @@ public class TodayPanel extends JPanel {
         sessionsListPanel.repaint();
     }
 
-    private void showAddTodaySessionDialog() {
+    /** La acción principal de Hoy (botón de la barra de herramientas). */
+    void agregarHoy() {
         WeeklyPanel.agregarSesion(this, LocalDate.now(), () -> {
             if (mainFrame != null) mainFrame.refreshAllPanels();
             else refresh();

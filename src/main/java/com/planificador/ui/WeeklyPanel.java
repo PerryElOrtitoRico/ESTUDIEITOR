@@ -1,5 +1,9 @@
 package com.planificador.ui;
 
+import com.formdev.flatlaf.ui.FlatLineBorder;
+import com.francos.ui.MarcaEstado;
+import com.francos.ui.TemaFrancOS;
+
 import com.planificador.model.StudySession;
 import com.planificador.model.Subject;
 import com.planificador.service.DataManager;
@@ -38,7 +42,6 @@ public class WeeklyPanel extends JPanel {
     private static final Locale ES = Locale.forLanguageTag("es");
     private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("d/M");
     private static final DateTimeFormatter MES_ANIO = DateTimeFormatter.ofPattern("MMMM yyyy", ES);
-    private static final Color HECHA = new Color(0x43A047);
 
     public WeeklyPanel() {
         this(null);
@@ -52,9 +55,6 @@ public class WeeklyPanel extends JPanel {
     }
 
     private void initUI() {
-        JLabel title = new JLabel("Plan de estudio");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-
         verSemana = new JToggleButton("Semana", true);
         verMes = new JToggleButton("Mes");
         ButtonGroup grupo = new ButtonGroup();
@@ -75,7 +75,7 @@ public class WeeklyPanel extends JPanel {
             refresh();
         });
         periodo = new JLabel();
-        periodo.setFont(periodo.getFont().deriveFont(Font.BOLD));
+        periodo.setFont(TemaFrancOS.letra(14f, Font.BOLD));
 
         JPanel navegacion = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         navegacion.add(verSemana);
@@ -88,23 +88,20 @@ public class WeeklyPanel extends JPanel {
 
         JButton importar = new JButton("Importar plan (.ics)");
         importar.addActionListener(e -> importar());
-        JButton agregar = new JButton("Agregar Estudio");
-        agregar.addActionListener(e -> agregarSesion(this, dia, this::refrescarTodo));
-        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        acciones.add(importar);
-        acciones.add(agregar);
-
+        // «Agregar estudio» está en la barra de herramientas de la ventana.
         JPanel fila = new JPanel(new BorderLayout());
         fila.add(navegacion, BorderLayout.WEST);
-        fila.add(acciones, BorderLayout.EAST);
-        JPanel header = new JPanel(new BorderLayout(0, 10));
-        header.add(title, BorderLayout.NORTH);
-        header.add(fila, BorderLayout.SOUTH);
-        add(header, BorderLayout.NORTH);
+        fila.add(importar, BorderLayout.EAST);
+        add(fila, BorderLayout.NORTH);
 
         contenido = new JPanel(new BorderLayout());
         add(contenido, BorderLayout.CENTER);
         refresh();
+    }
+
+    /** La acción principal (botón de la barra de herramientas): agrega una sesión el día elegido. */
+    void agregar() {
+        agregarSesion(this, dia, this::refrescarTodo);
     }
 
     private void mover(int paso) {
@@ -132,20 +129,18 @@ public class WeeklyPanel extends JPanel {
         periodo.setText("Semana del " + lunes.format(DIA_MES) + " al " + lunes.plusDays(6).format(DIA_MES));
         List<StudySession> plan = DataManager.getInstance().getStudySessions();
 
-        JPanel grilla = new JPanel(new GridLayout(1, 7, 10, 10));
+        JPanel grilla = new AnchoDeLaVista(new GridLayout(1, 7, 8, 8));
         for (int i = 0; i < 7; i++) {
             LocalDate fecha = lunes.plusDays(i);
             List<StudySession> delDia = PlanEstudio.delDia(plan, fecha);
 
             JPanel columna = new JPanel(new BorderLayout(5, 5));
             boolean esHoy = fecha.equals(LocalDate.now());
-            columna.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(esHoy ? UIManager.getColor("Component.focusColor")
-                            : UIManager.getColor("Component.borderColor"), esHoy ? 2 : 1),
-                    BorderFactory.createEmptyBorder(10, 8, 10, 8)));
+            columna.setBorder(esHoy ? new FlatLineBorder(new Insets(10, 6, 10, 6), TemaFrancOS.acento().vivo(), 2f, 10)
+                    : Estilo.tarjeta(10, 6));
 
             JLabel etiqueta = new JLabel("<html><b>" + DAYS_LABELS[i] + " " + fecha.format(DIA_MES)
-                    + "</b><br><font color='#64748b' size='2'>" + PlanEstudio.minutos(delDia) + " min planificados</font></html>");
+                    + "</b><br><font color='" + Estilo.gris() + "' size='2'>" + PlanEstudio.minutos(delDia) + " min planificados</font></html>");
             JButton mas = new JButton("+");
             mas.setToolTipText("Agregar sesión el " + DAYS_LABELS[i].toLowerCase(ES));
             mas.setMargin(new Insets(2, 6, 2, 6));
@@ -170,11 +165,12 @@ public class WeeklyPanel extends JPanel {
 
     /** Las tarjetas de las sesiones de un día. {@code angosto}: los botones van abajo (columnas de la semana). */
     private JPanel listaDeSesiones(List<StudySession> sesiones, boolean angosto) {
-        JPanel lista = new JPanel();
+        JPanel lista = new AnchoDeLaVista(null);
         lista.setLayout(new BoxLayout(lista, BoxLayout.Y_AXIS));
         lista.setOpaque(false);
         if (sesiones.isEmpty()) {
-            JLabel vacio = new JLabel("<html><font color='#94a3b8'><i>Sin sesiones</i></font></html>");
+            JLabel vacio = new JLabel("Sin sesiones");
+            vacio.setForeground(Estilo.secundario());
             vacio.setBorder(BorderFactory.createEmptyBorder(15, 5, 5, 5));
             lista.add(vacio);
             return lista;
@@ -182,11 +178,9 @@ public class WeeklyPanel extends JPanel {
         for (StudySession s : sesiones) {
             JPanel card = new JPanel(new BorderLayout(5, 5));
             card.setAlignmentX(Component.LEFT_ALIGNMENT);
-            card.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(s.isCompleted() ? HECHA : UIManager.getColor("Component.borderColor"), 1),
-                    BorderFactory.createEmptyBorder(6, 6, 6, 6)));
+            card.setBorder(Estilo.tarjeta(6, 4));
 
-            JCheckBox chk = new JCheckBox(textoSesion(s, angosto));
+            JCheckBox chk = Estilo.casilla(new JCheckBox(textoSesion(s, angosto)));
             chk.setSelected(s.isCompleted());
             chk.setOpaque(false);
             chk.setVerticalTextPosition(SwingConstants.TOP);
@@ -208,6 +202,11 @@ public class WeeklyPanel extends JPanel {
             delBtn.setMargin(new Insets(1, 4, 1, 4));
             delBtn.addActionListener(e -> borrarSesion(this, s, this::refrescarTodo));
 
+            // Sin el ancho mínimo de 72 px de FlatLaf: así entran las siete columnas en 1280 px.
+            for (JButton b : new JButton[]{timerBtn, editBtn, delBtn}) {
+                b.putClientProperty("JComponent.minimumWidth", 0);
+                if (angosto) b.setFont(TemaFrancOS.letra(11f, Font.PLAIN));
+            }
             JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
             botones.setOpaque(false);
             botones.add(timerBtn);
@@ -226,12 +225,12 @@ public class WeeklyPanel extends JPanel {
     /** Texto de una sesión para su casilla: hora, materia, tema, minutos y resultado esperado. */
     static String textoSesion(StudySession s, boolean angosto) {
         Subject sub = DataManager.getInstance().getSubjectById(s.getSubjectId());
-        String hora = s.getStartTime() == null ? "" : s.getStartTime() + " · ";
+        String hora = s.getStartTime() == null ? "" : s.getStartTime() + (angosto ? "<br>" : " · ");
         String resultado = s.getExpectedResult() == null || s.getExpectedResult().isBlank() ? ""
-                : "<br><font color='gray'>Resultado: " + html(s.getExpectedResult()) + "</font>";
-        return "<html>" + (angosto ? "<body style='width: 95px'>" : "") + hora + "<b>"
+                : "<br><font color='" + Estilo.gris() + "'>Resultado: " + html(s.getExpectedResult()) + "</font>";
+        return "<html>" + (angosto ? "<body style='width: 72px'>" : "") + hora + "<b>"
                 + html(sub != null ? sub.getName() : "General") + "</b>" + (angosto ? "<br>" : " - ")
-                + html(s.getTopicDescription()) + " <font color='gray'>(" + s.getDurationMinutes() + " min)</font>"
+                + html(s.getTopicDescription()) + " <font color='" + Estilo.gris() + "'>(" + s.getDurationMinutes() + " min)</font>"
                 + resultado + "</html>";
     }
 
@@ -250,7 +249,7 @@ public class WeeklyPanel extends JPanel {
         JPanel grilla = new JPanel(new GridLayout(0, 7, 4, 4));
         for (String d : DAYS_LABELS) {
             JLabel l = new JLabel(d.substring(0, 3), SwingConstants.CENTER);
-            l.setForeground(Color.GRAY);
+            l.setForeground(Estilo.secundario());
             grilla.add(l);
         }
         LocalDate primero = mes.atDay(1);
@@ -266,9 +265,10 @@ public class WeeklyPanel extends JPanel {
             celda.setFocusPainted(false);
             boolean elegido = fecha.equals(dia);
             boolean esHoy = fecha.equals(LocalDate.now());
-            if (elegido) celda.setBackground(UIManager.getColor("Component.focusColor"));
-            if (esHoy) celda.setBorder(BorderFactory.createLineBorder(UIManager.getColor("Component.focusColor"), 2));
-            if (!delDia.isEmpty() && hechas == delDia.size()) celda.setForeground(HECHA);
+            // Elegido: fondo de selección; hoy: borde del acento; todo hecho: tilde (forma, no solo color).
+            if (elegido) celda.putClientProperty("FlatLaf.style", "background:$List.selectionBackground; foreground:$List.selectionForeground");
+            if (esHoy) celda.setBorder(new FlatLineBorder(new Insets(2, 2, 2, 2), TemaFrancOS.acento().vivo(), 2f, 8));
+            if (!delDia.isEmpty() && hechas == delDia.size()) celda.setIcon(MarcaEstado.icono(MarcaEstado.Estado.HECHO));
             celda.getAccessibleContext().setAccessibleName(fecha + ": " + delDia.size() + " sesiones");
             celda.addActionListener(e -> {
                 dia = fecha;
@@ -280,7 +280,7 @@ public class WeeklyPanel extends JPanel {
         List<StudySession> delElegido = PlanEstudio.delDia(plan, dia);
         JLabel titulo = new JLabel(DAYS_LABELS[dia.getDayOfWeek().getValue() - 1] + " " + dia.format(DIA_MES) + " · "
                 + PlanEstudio.minutos(delElegido) + " min planificados");
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD));
+        titulo.setFont(TemaFrancOS.letra(14f, Font.BOLD));
         JScrollPane lista = new JScrollPane(listaDeSesiones(delElegido, false));
         lista.setBorder(null);
         JPanel detalle = new JPanel(new BorderLayout(0, 8));
@@ -438,5 +438,15 @@ public class WeeklyPanel extends JPanel {
             despues.run();
             return;
         }
+    }
+
+    /** Grilla que ocupa el ancho visible: las siete columnas se reparten la ventana en vez de pedir scroll lateral. */
+    private static final class AnchoDeLaVista extends JPanel implements Scrollable {
+        AnchoDeLaVista(LayoutManager layout) { super(layout); }
+        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return 16; }
+        @Override public int getScrollableBlockIncrement(Rectangle r, int o, int d) { return r.height; }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() { return getParent() != null && getParent().getHeight() > getPreferredSize().height; }
     }
 }

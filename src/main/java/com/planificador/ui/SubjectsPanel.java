@@ -1,5 +1,8 @@
 package com.planificador.ui;
 
+import com.francos.ui.EstadoVacio;
+import com.francos.ui.TemaFrancOS;
+
 import com.planificador.model.Subject;
 import com.planificador.model.Topic;
 import com.planificador.model.Unit;
@@ -25,18 +28,7 @@ public class SubjectsPanel extends JPanel {
     }
 
     private void initUI() {
-        JPanel header = new JPanel(new BorderLayout());
-        JLabel title = new JLabel("Materias, Unidades y Temas");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-
-        JButton addSubjectBtn = new JButton("Nueva Materia");
-        addSubjectBtn.setFocusPainted(false);
-        addSubjectBtn.addActionListener(e -> showAddSubjectDialog());
-
-        header.add(title, BorderLayout.WEST);
-        header.add(addSubjectBtn, BorderLayout.EAST);
-        add(header, BorderLayout.NORTH);
-
+        // El título y «Nueva materia» están en la barra de herramientas de la ventana.
         subjectsList = new JPanel();
         subjectsList.setLayout(new BoxLayout(subjectsList, BoxLayout.Y_AXIS));
         JScrollPane scrollPane = new JScrollPane(subjectsList);
@@ -52,24 +44,21 @@ public class SubjectsPanel extends JPanel {
         List<Subject> list = DataManager.getInstance().getSubjects();
 
         if (list.isEmpty()) {
-            JPanel emptyPanel = new JPanel();
-            emptyPanel.add(new JLabel("<html><font color='gray'>No hay materias registradas. ¡Haz clic en '<b>Nueva Materia</b>' para agregar la primera!</font></html>"));
-            subjectsList.add(emptyPanel);
+            subjectsList.add(new EstadoVacio("Todavía no cargaste materias",
+                    "Cada materia tiene unidades y temas; al tildar los temas ves el avance en «Progreso» y la cursada en «Cursada».",
+                    "Nueva materia", this::nuevaMateria));
         } else {
             for (Subject subject : list) {
                 JPanel card = new JPanel(new BorderLayout(10, 10));
-                                card.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(UIManager.getColor("Component.borderColor"), 1),
-                        BorderFactory.createEmptyBorder(12, 15, 12, 15)
-                ));
+                card.setBorder(Estilo.tarjeta(12, 15));
 
                 // Top Info
                 JPanel topInfo = new JPanel(new BorderLayout());
                 topInfo.setOpaque(false);
 
                 double pct = subject.getProgressPercentage();
-                JLabel nameLbl = new JLabel("<html><b><font size='4'>" + subject.getName() + "</font></b> &nbsp;<font color='#4f46e5'>(" + String.format("%.0f", pct) + "% completado)</font></html>");
-                JLabel subDetails = new JLabel("<html><font color='gray'>Profesor: " + (subject.getProfessor().isEmpty() ? "Sin asignar" : subject.getProfessor()) + " | Horario: " + (subject.getSchedule().isEmpty() ? "Sin asignar" : subject.getSchedule()) + "</font></html>");
+                JLabel nameLbl = new JLabel("<html><b><font size='4'>" + subject.getName() + "</font></b> &nbsp;<font color='" + Estilo.acento() + "'>(" + String.format("%.0f", pct) + "% completado)</font></html>");
+                JLabel subDetails = new JLabel("<html><font color='" + Estilo.gris() + "'>Profesor: " + (subject.getProfessor().isEmpty() ? "Sin asignar" : subject.getProfessor()) + " | Horario: " + (subject.getSchedule().isEmpty() ? "Sin asignar" : subject.getSchedule()) + "</font></html>");
 
                 JPanel textContainer = new JPanel();
                 textContainer.setLayout(new BoxLayout(textContainer, BoxLayout.Y_AXIS));
@@ -110,14 +99,15 @@ public class SubjectsPanel extends JPanel {
                 unitsContainer.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
 
                 if (subject.getUnits().isEmpty()) {
-                    JLabel noUnits = new JLabel("<html><font color='#94a3b8'><i>Sin unidades: usá 'Agregar unidad'</i></font></html>");
+                    JLabel noUnits = new JLabel("Sin unidades: usá «Agregar unidad»");
+                    noUnits.setForeground(Estilo.secundario());
                     unitsContainer.add(noUnits);
                 } else {
                     for (Unit u : subject.getUnits()) {
                         JPanel uRow = new JPanel(new BorderLayout());
                         uRow.setOpaque(false);
                         JLabel uLabel = new JLabel(u.getTitle());
-                        uLabel.setFont(uLabel.getFont().deriveFont(Font.BOLD));
+                        uLabel.setFont(TemaFrancOS.letra(12.5f, Font.BOLD));
                         JPanel uBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
                         uBtns.setOpaque(false);
                         uBtns.add(smallButton("Agregar temas", () -> addTopics(u)));
@@ -133,7 +123,7 @@ public class SubjectsPanel extends JPanel {
                         for (Topic topic : u.getTopics()) {
                             JPanel tRow = new JPanel(new BorderLayout());
                             tRow.setOpaque(false);
-                            JCheckBox topicChk = new JCheckBox(topic.getTitle());
+                            JCheckBox topicChk = Estilo.casilla(new JCheckBox(topic.getTitle()));
                             topicChk.setSelected(topic.isCompleted());
                             topicChk.setOpaque(false);
                             topicChk.addActionListener(ev -> {
@@ -166,7 +156,8 @@ public class SubjectsPanel extends JPanel {
         subjectsList.repaint();
     }
 
-    private void showAddSubjectDialog() {
+    /** La acción principal de Materias (botón de la barra de herramientas). */
+    void nuevaMateria() {
         JTextField nameField = new JTextField();
         JTextField profField = new JTextField();
         JTextField scheduleField = new JTextField();

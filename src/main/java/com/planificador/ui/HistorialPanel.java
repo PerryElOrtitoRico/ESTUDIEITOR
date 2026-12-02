@@ -1,5 +1,9 @@
 package com.planificador.ui;
 
+import com.francos.ui.TemaFrancOS;
+
+import com.francos.ui.Paleta;
+
 import com.planificador.model.StudyLog;
 import com.planificador.model.Subject;
 import com.planificador.service.DataManager;
@@ -37,8 +41,6 @@ public class HistorialPanel extends JPanel {
         setLayout(new BorderLayout(15, 15));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        JLabel title = new JLabel("Historial de estudio");
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
         JButton prev = new JButton("◀");
         JButton next = new JButton("▶");
         JButton hoy = new JButton("Hoy");
@@ -51,10 +53,7 @@ public class HistorialPanel extends JPanel {
         nav.add(mesLabel);
         nav.add(next);
         nav.add(hoy);
-        JPanel top = new JPanel(new BorderLayout(0, 10));
-        top.add(title, BorderLayout.NORTH);
-        top.add(nav, BorderLayout.SOUTH);
-        add(top, BorderLayout.NORTH);
+        add(nav, BorderLayout.NORTH);
 
         detalle.setRowHeight(24);
         detalle.setFillsViewportHeight(true);
@@ -83,7 +82,7 @@ public class HistorialPanel extends JPanel {
         grilla.removeAll();
         for (String d : DIAS) {
             JLabel l = new JLabel(d, SwingConstants.CENTER);
-            l.setForeground(UIManager.getColor("Label.disabledForeground"));
+            l.setForeground(Estilo.secundario());
             grilla.add(l);
         }
         int hueco = mes.atDay(1).getDayOfWeek().getValue() - 1;
@@ -93,7 +92,7 @@ public class HistorialPanel extends JPanel {
             int min = porDia.getOrDefault(fecha.toString(), 0);
             JButton b = new JButton("<html><center>" + dia + (min > 0 ? "<br><small>" + formatear(min) + "</small>" : "<br><small>&nbsp;</small>") + "</center></html>");
             b.setFocusPainted(false);
-            if (min > 0) b.setBorder(BorderFactory.createLineBorder(new Color(0x43A047), 2));
+            if (min > 0) b.setBorder(BorderFactory.createLineBorder(TemaFrancOS.color(Paleta.Estado.EXITO), 2));
             if (fecha.equals(elegido)) b.setBackground(UIManager.getColor("Button.default.background"));
             if (fecha.equals(elegido)) b.setForeground(UIManager.getColor("Button.default.foreground"));
             b.addActionListener(e -> { elegido = fecha; refresh(); });
