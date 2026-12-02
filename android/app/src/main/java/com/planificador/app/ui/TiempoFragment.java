@@ -25,7 +25,7 @@ public class TiempoFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         DataManager dm = DataManager.getInstance();
-        raiz.addView(Vistas.titulo(c, "Tiempo"));
+        titulo("Tiempo");
         raiz.addView(Vistas.fila(c,
                 Vistas.boton(c, "◀", () -> { semana = semana.minusWeeks(1); refrescar(); }),
                 Vistas.boton(c, "Esta semana", () -> { semana = StudyTimeStats.weekStart(LocalDate.now()); refrescar(); }),

@@ -22,7 +22,7 @@ public class ProgresoFragment extends PantallaBase {
                 dm.getStudySessions(), com.planificador.service.StudyTimeStats.weekStart(java.time.LocalDate.now()));
         ResumenProgreso.Resumen r = ResumenProgreso.de(dm.getSubjects(), semana);
         int pct = r.temas() > 0 ? r.temasHechos() * 100 / r.temas() : 0;
-        raiz.addView(Vistas.titulo(c, "Progreso"));
+        titulo("Progreso");
         raiz.addView(Vistas.texto(c, String.format(Locale.US, "Horas planificadas: %.1f h", r.minutosPlaneados() / 60.0)));
         raiz.addView(Vistas.texto(c, String.format(Locale.US, "Horas completadas: %.1f h", r.minutosHechos() / 60.0)));
         raiz.addView(Vistas.texto(c, "Temas dominados: " + r.temasHechos() + " / " + r.temas() + " (" + pct + "%)"));

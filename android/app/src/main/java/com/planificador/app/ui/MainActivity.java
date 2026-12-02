@@ -6,21 +6,39 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.planificador.app.R;
 import com.planificador.app.datos.Datos;
 import com.planificador.app.datos.Rutas;
 import com.planificador.service.DataManager;
 
-/** Pantalla principal: pestañas Reloj e Historial. Sin permiso de archivos muestra cómo darlo y no toca nada. */
+/** Pantalla principal: barra superior, pestañas abajo y la pantalla elegida. Sin permiso de archivos muestra cómo darlo y no toca nada. */
 public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        // Arriba y abajo los toman la barra superior y la de navegación; acá van los costados (muesca, apaisado)
+        // y el teclado, que con la ventana de borde a borde ya no achica el contenido solo.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.raiz), (v, in) -> {
+            Insets lados = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int teclado = in.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int gestos = in.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            v.setPadding(lados.left, 0, lados.right, Math.max(0, teclado - gestos));
+            return in;
+        });
+        MaterialToolbar barra = findViewById(R.id.barra);
+        barra.setNavigationContentDescription("Volver");
+        barra.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         findViewById(R.id.dar_permiso).setOnClickListener(v -> startActivity(
                 new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName()))));
         BottomNavigationView nav = findViewById(R.id.navegacion);
@@ -47,6 +65,9 @@ public class MainActivity extends AppCompatActivity {
         Datos.asegurar(this);
         DataManager.getInstance().recargar();
         ControlReloj.recuperar(this);
+        // Al recrearse (p. ej. al girar) Reloj e Historial no ponen título: va el de la pestaña. Las demás lo pisan.
+        BottomNavigationView nav = findViewById(R.id.navegacion);
+        titulo(String.valueOf(nav.getMenu().findItem(nav.getSelectedItemId()).getTitle()));
         // Solo la primera vez: después cada pestaña se refresca sola en su onResume.
         if (getSupportFragmentManager().findFragmentById(R.id.contenido) == null) mostrar();
     }
@@ -62,8 +83,19 @@ public class MainActivity extends AppCompatActivity {
                 : new HoyFragment();
         androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
         if (fm.isStateSaved()) return;
+        titulo(String.valueOf(nav.getMenu().findItem(id).getTitle()));
+        volver(false);
         fm.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
         fm.beginTransaction().replace(R.id.contenido, f).commit();
+    }
+
+    void titulo(String s) {
+        this.<MaterialToolbar>findViewById(R.id.barra).setTitle(s);
+    }
+
+    /** Flecha atrás en la barra superior (pantallas abiertas desde Más). */
+    void volver(boolean si) {
+        this.<MaterialToolbar>findViewById(R.id.barra).setNavigationIcon(si ? R.drawable.ic_volver : 0);
     }
 
     /** Abre una pantalla encima de la actual (desde Más); atrás vuelve. */

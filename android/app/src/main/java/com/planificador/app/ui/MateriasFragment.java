@@ -23,8 +23,8 @@ public class MateriasFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         DataManager dm = DataManager.getInstance();
-        raiz.addView(Vistas.titulo(c, "Materias"));
-        raiz.addView(Vistas.boton(c, "Nueva materia", this::nuevaMateria));
+        titulo("Materias");
+        raiz.addView(Vistas.botonPrincipal(c, "Nueva materia", this::nuevaMateria));
         if (dm.getSubjects().isEmpty()) raiz.addView(Vistas.texto(c, "Todavía no hay materias."));
         for (Subject s : dm.getSubjects()) {
             boolean abierta = abiertas.contains(s.getId());

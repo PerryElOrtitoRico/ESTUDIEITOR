@@ -1,7 +1,5 @@
 package com.planificador.app.ui;
 
-import android.app.AlertDialog;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -82,7 +80,9 @@ public class HistorialFragment extends Fragment {
         TextView t = new TextView(requireContext());
         t.setText(texto);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(4, 12, 4, 12);
+        int p = Vistas.dp(requireContext(), 4);
+        t.setPadding(p, p, p, p);
+        t.setMinHeight(Vistas.dp(requireContext(), 48));
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f));
         lp.width = 0;
@@ -90,9 +90,13 @@ public class HistorialFragment extends Fragment {
         t.setLayoutParams(lp);
         if (conEstudio || elegida) {
             GradientDrawable fondo = new GradientDrawable();
-            fondo.setCornerRadius(6);
-            if (conEstudio) fondo.setStroke(4, Color.rgb(0x43, 0xA0, 0x47));
-            if (elegida) fondo.setColor(Color.argb(60, 0x43, 0xA0, 0x47));
+            fondo.setCornerRadius(Vistas.dp(requireContext(), 8));
+            // Con estudio: borde verde (y los minutos escritos); elegido: fondo gris y negrita, como la PC.
+            if (conEstudio) fondo.setStroke(Vistas.dp(requireContext(), 2), Vistas.exito(requireContext()));
+            if (elegida) {
+                fondo.setColor(Vistas.color(requireContext(), R.color.lateral_elegida));
+                t.setTypeface(null, android.graphics.Typeface.BOLD);
+            }
             t.setBackground(fondo);
         }
         return t;
@@ -110,7 +114,10 @@ public class HistorialFragment extends Fragment {
             Subject s = DataManager.getInstance().getSubjectById(l.getSubjectId());
             String materia = s != null ? s.getName() : (l.getSubjectId() == null ? "General" : "(materia eliminada)");
             TextView t = new TextView(requireContext());
-            t.setPadding(8, 16, 8, 16);
+            int p = Vistas.dp(requireContext(), 12);
+            t.setPadding(p / 2, p, p / 2, p);
+            t.setMinHeight(Vistas.dp(requireContext(), 48));
+            t.setTextSize(16);
             t.setText((l.getStartTime() == null ? "—" : l.getStartTime()) + "  " + materia
                     + (l.getTopicTitle() != null ? " · " + l.getTopicTitle() : "")
                     + "  " + l.getMinutes() + " min · " + origen(l)
@@ -123,7 +130,7 @@ public class HistorialFragment extends Fragment {
     private void editarNota(StudyLog l) {
         EditText campo = new EditText(requireContext());
         campo.setText(l.getNote() == null ? "" : l.getNote());
-        new AlertDialog.Builder(requireContext())
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Nota de la sesión")
                 .setView(campo)
                 .setPositiveButton("Guardar", (d, w) -> {

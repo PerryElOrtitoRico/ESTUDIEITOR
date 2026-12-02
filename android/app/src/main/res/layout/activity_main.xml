@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- De borde a borde: la barra superior toma el alto de la barra de estado y la de navegación el de los gestos. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:orientation="vertical">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/barra"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="ESTUDIEITOR" />
+    </com.google.android.material.appbar.AppBarLayout>
 
     <!-- Sin permiso de archivos: el texto y el botón para darlo. -->
     <LinearLayout
@@ -22,7 +35,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="ESTUDIEITOR necesita acceso a los archivos para leer la carpeta que sincroniza Syncthing (Documents/Estudieitor/datos)."
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <Button
             android:id="@+id/dar_permiso"

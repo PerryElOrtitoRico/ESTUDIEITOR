@@ -18,7 +18,7 @@ import com.planificador.app.datos.Datos;
  */
 abstract class PantallaBase extends Fragment {
 
-    /** Argumento: la pantalla se abrió desde Más y muestra "← Volver". */
+    /** Argumento: la pantalla se abrió desde Más y la barra superior muestra la flecha atrás. */
     static final String CON_VOLVER = "conVolver";
 
     LinearLayout raiz;
@@ -42,11 +42,13 @@ abstract class PantallaBase extends Fragment {
     void refrescar() {
         if (!isAdded() || raiz == null || !Datos.asegurar(requireContext())) return;
         raiz.removeAllViews();
-        if (getArguments() != null && getArguments().getBoolean(CON_VOLVER)) {
-            raiz.addView(Vistas.boton(requireContext(), "← Volver",
-                    () -> requireActivity().getOnBackPressedDispatcher().onBackPressed()));
-        }
+        ((MainActivity) requireActivity()).volver(getArguments() != null && getArguments().getBoolean(CON_VOLVER));
         dibujar(raiz);
+    }
+
+    /** Título de la pantalla en la barra superior. */
+    void titulo(String s) {
+        ((MainActivity) requireActivity()).titulo(s);
     }
 
     abstract void dibujar(LinearLayout raiz);

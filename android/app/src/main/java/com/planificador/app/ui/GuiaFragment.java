@@ -2,7 +2,6 @@ package com.planificador.app.ui;
 
 import android.content.Context;
 import android.view.Gravity;
-import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -30,7 +29,7 @@ public class GuiaFragment extends PantallaBase {
     @Override
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
-        raiz.addView(Vistas.titulo(c, "Plan de estudio"));
+        titulo("Plan de estudio");
         raiz.addView(Vistas.fila(c,
                 Vistas.boton(c, verMes ? "Ver semana" : "Ver mes", () -> {
                     verMes = !verMes;
@@ -89,18 +88,25 @@ public class GuiaFragment extends PantallaBase {
             LocalDate fecha = mes.atDay(n);
             List<StudySession> delDia = PlanEstudio.delDia(plan, fecha);
             boolean todasHechas = !delDia.isEmpty() && delDia.stream().allMatch(StudySession::isCompleted);
-            Button b = new Button(c);
-            b.setAllCaps(false);
+            // Botón de texto de Material 3 (48 dp de alto); el día elegido va delineado con el acento.
+            com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(
+                    c, null, com.google.android.material.R.attr.borderlessButtonStyle);
             b.setPadding(0, 0, 0, 0);
+            b.setInsetTop(0);
+            b.setInsetBottom(0);
             b.setMinWidth(0);
             b.setMinimumWidth(0);
             b.setTextSize(12);
-            b.setText(n + (delDia.isEmpty() ? "" : "\n" + PlanEstudio.minutos(delDia) + "'"));
-            if (todasHechas) b.setTextColor(Vistas.VERDE);
-            if (fecha.equals(dia)) b.setTypeface(null, android.graphics.Typeface.BOLD);
-            b.setAlpha(fecha.equals(dia) ? 1f : 0.75f);
+            // Día con todo hecho: ✓ (forma) además del verde.
+            b.setText(n + (delDia.isEmpty() ? "" : "\n" + (todasHechas ? "✓ " : "") + PlanEstudio.minutos(delDia) + "'"));
+            b.setTextColor(todasHechas ? Vistas.exito(c) : Vistas.color(c, com.planificador.app.R.color.texto));
+            if (fecha.equals(dia)) {
+                b.setTypeface(null, android.graphics.Typeface.BOLD);
+                b.setStrokeWidth(Vistas.dp(c, 2));
+                b.setStrokeColor(android.content.res.ColorStateList.valueOf(Vistas.color(c, com.planificador.app.R.color.acento)));
+            }
             b.setContentDescription(DiasSemana.NOMBRES[fecha.getDayOfWeek().getValue() - 1] + " " + corta(fecha) + ": "
-                    + delDia.size() + " sesiones, " + PlanEstudio.minutos(delDia) + " minutos"
+                    + delDia.size() + " sesiones, " + PlanEstudio.minutos(delDia) + " minutos" + (todasHechas ? ", todas hechas" : "")
                     + (fecha.equals(dia) ? ", elegido" : ""));
             b.setOnClickListener(v -> {
                 dia = fecha;

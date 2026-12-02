@@ -11,13 +11,13 @@
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal">
-            <Button android:id="@+id/anterior" android:layout_width="wrap_content"
+            <Button android:id="@+id/anterior" style="?attr/materialButtonOutlinedStyle" android:contentDescription="Mes anterior" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:text="◀" />
             <TextView android:id="@+id/mes" android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:gravity="center" android:textSize="18sp" android:textStyle="bold" />
-            <Button android:id="@+id/siguiente" android:layout_width="wrap_content"
+                android:layout_weight="1" android:gravity="center" android:textAppearance="?attr/textAppearanceTitleLarge" />
+            <Button android:id="@+id/siguiente" style="?attr/materialButtonOutlinedStyle" android:contentDescription="Mes siguiente" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:text="▶" />
-            <Button android:id="@+id/hoy" android:layout_width="wrap_content"
+            <Button android:id="@+id/hoy" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="Hoy" />
         </LinearLayout>
 
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content" android:layout_marginTop="8dp" android:columnCount="7" />
 
         <TextView android:id="@+id/titulo_dia" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textStyle="bold" />
+            android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textAppearance="?attr/textAppearanceTitleMedium" />
 
         <LinearLayout android:id="@+id/sesiones" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" />

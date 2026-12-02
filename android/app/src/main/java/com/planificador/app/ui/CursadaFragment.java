@@ -1,7 +1,6 @@
 package com.planificador.app.ui;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.CheckBox;
@@ -34,7 +33,7 @@ public class CursadaFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         List<Subject> materias = DataManager.getInstance().getSubjects();
-        raiz.addView(Vistas.titulo(c, "Cursada"));
+        titulo("Cursada");
         if (materias.isEmpty()) {
             raiz.addView(Vistas.texto(c, "No hay materias."));
             return;
@@ -62,7 +61,7 @@ public class CursadaFragment extends PantallaBase {
         } else {
             CourseStatus st = CourseStatusCalculator.evaluate(s.getCourse());
             TextView cond = Vistas.subtitulo(c, nombre(st.condition()));
-            cond.setTextColor(color(st.condition()));
+            cond.setTextColor(color(c, st.condition()));
             raiz.addView(cond);
             for (String linea : CourseStatusCalculator.describe(st, s.getCourse().getRules())) raiz.addView(Vistas.texto(c, linea));
         }
@@ -234,12 +233,12 @@ public class CursadaFragment extends PantallaBase {
         }
     }
 
-    private static int color(CourseCondition c) {
-        switch (c) {
-            case PROMOCION: return Color.rgb(0x43, 0xA0, 0x47);
-            case REGULAR: return Color.rgb(0x1E, 0x5B, 0xD8);
-            case LIBRE: return Color.rgb(0xE5, 0x39, 0x35);
-            default: return Color.rgb(0xF9, 0xA8, 0x25);
+    private static int color(Context c, CourseCondition condicion) {
+        switch (condicion) {
+            case PROMOCION: return Vistas.exito(c);
+            case REGULAR: return Vistas.color(c, com.planificador.app.R.color.acento);
+            case LIBRE: return Vistas.error(c);
+            default: return Vistas.color(c, com.planificador.app.R.color.aviso_texto);
         }
     }
 

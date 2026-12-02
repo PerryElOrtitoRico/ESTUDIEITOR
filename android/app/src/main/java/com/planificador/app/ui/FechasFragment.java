@@ -25,8 +25,8 @@ public class FechasFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         DataManager dm = DataManager.getInstance();
-        raiz.addView(Vistas.titulo(c, "Fechas clave"));
-        raiz.addView(Vistas.boton(c, "Agregar fecha", this::agregar));
+        titulo("Fechas clave");
+        raiz.addView(Vistas.botonPrincipal(c, "Agregar fecha", this::agregar));
         List<ImportantDate> lista = new ArrayList<>(dm.getImportantDates());
         // Las de fecha ilegible van al final (no rompen el orden).
         lista.sort(Comparator.comparing((ImportantDate d) -> Countdown.daysUntil(d.getDate(), LocalDate.now()),
@@ -38,7 +38,7 @@ public class FechasFragment extends PantallaBase {
             String cuando = faltan == null ? "Fecha inválida" : faltan == 0 ? "¡Hoy!"
                     : faltan > 0 ? "Faltan " + faltan + " días" : "Pasó hace " + Math.abs(faltan) + " días";
             android.widget.TextView t = Vistas.texto(c, cuando);
-            if (faltan != null && faltan >= 0 && faltan <= 7) t.setTextColor(Vistas.ROJO);
+            if (faltan != null && faltan >= 0 && faltan <= 7) t.setTextColor(Vistas.error(c));
             raiz.addView(Vistas.tarjeta(c, false,
                     Vistas.subtitulo(c, d.getTitle()),
                     Vistas.texto(c, (s != null ? s.getName() : "General") + " · " + d.getType() + " · " + d.getDate()),

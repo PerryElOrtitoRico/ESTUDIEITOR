@@ -15,7 +15,7 @@ public class AjustesFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         PomodoroSettings a = DataManager.getInstance().getPomodoroSettings();
-        raiz.addView(Vistas.titulo(c, "Ajustes del Pomodoro"));
+        titulo("Ajustes del Pomodoro");
         EditText estudio = Vistas.campo(c, "", String.valueOf(a.getWorkMinutes()), true);
         EditText corto = Vistas.campo(c, "", String.valueOf(a.getShortBreakMinutes()), true);
         EditText largo = Vistas.campo(c, "", String.valueOf(a.getLongBreakMinutes()), true);
@@ -25,7 +25,7 @@ public class AjustesFragment extends PantallaBase {
         raiz.addView(Vistas.etiquetado(c, "Descanso largo (minutos)", largo));
         raiz.addView(Vistas.etiquetado(c, "Descanso largo cada (ciclos)", cada));
         raiz.addView(Vistas.texto(c, "Los cambios rigen desde la próxima fase y llegan a la PC por Syncthing."));
-        raiz.addView(Vistas.boton(c, "Guardar", () -> {
+        raiz.addView(Vistas.botonPrincipal(c, "Guardar", () -> {
             try {
                 DataManager.getInstance().setPomodoroSettings(FormularioAjustes.ajustes(estudio.getText().toString(),
                         corto.getText().toString(), largo.getText().toString(), cada.getText().toString()));

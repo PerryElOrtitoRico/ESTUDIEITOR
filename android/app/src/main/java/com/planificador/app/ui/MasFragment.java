@@ -10,12 +10,12 @@ public class MasFragment extends PantallaBase {
     void dibujar(LinearLayout raiz) {
         Context c = requireContext();
         MainActivity a = (MainActivity) requireActivity();
-        raiz.addView(Vistas.titulo(c, "Más"));
-        raiz.addView(Vistas.boton(c, "Materias", () -> a.abrir(new MateriasFragment())));
-        raiz.addView(Vistas.boton(c, "Fechas clave", () -> a.abrir(new FechasFragment())));
-        raiz.addView(Vistas.boton(c, "Progreso", () -> a.abrir(new ProgresoFragment())));
-        raiz.addView(Vistas.boton(c, "Tiempo", () -> a.abrir(new TiempoFragment())));
-        raiz.addView(Vistas.boton(c, "Cursada", () -> a.abrir(new CursadaFragment())));
-        raiz.addView(Vistas.boton(c, "Ajustes del Pomodoro", () -> a.abrir(new AjustesFragment())));
+        titulo("Más");
+        raiz.addView(Vistas.filaMenu(c, "Materias", () -> a.abrir(new MateriasFragment())));
+        raiz.addView(Vistas.filaMenu(c, "Fechas clave", () -> a.abrir(new FechasFragment())));
+        raiz.addView(Vistas.filaMenu(c, "Progreso", () -> a.abrir(new ProgresoFragment())));
+        raiz.addView(Vistas.filaMenu(c, "Tiempo", () -> a.abrir(new TiempoFragment())));
+        raiz.addView(Vistas.filaMenu(c, "Cursada", () -> a.abrir(new CursadaFragment())));
+        raiz.addView(Vistas.filaMenu(c, "Ajustes del Pomodoro", () -> a.abrir(new AjustesFragment())));
     }
 }
