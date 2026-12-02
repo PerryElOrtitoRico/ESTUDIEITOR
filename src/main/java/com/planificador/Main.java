@@ -20,7 +20,7 @@ public class Main {
     private static final Logger LOG = Logger.getLogger(Main.class.getName());
 
     public static void main(String[] args) {
-        com.planificador.ui.Tema.instalar();
+        com.francos.ui.TemaFrancOS.instalar(com.francos.ui.App.ESTUDIEITOR);
 
         // Ejecutar la ventana principal en el Hilo de Eventos de AWT (EDT)
         SwingUtilities.invokeLater(() -> {

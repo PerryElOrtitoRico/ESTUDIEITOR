@@ -1,6 +1,6 @@
 # ESTUDIEITOR (antes PLANIFIQUEITOR, Planificador de estudio)
 
-Aplicación nativa de escritorio desarrollada en **Java (Swing + FlatLaf)** para la gestión completa de plan de estudio universitario, materias, guía semanal y fechas importantes.
+Aplicación nativa de escritorio desarrollada en **Java (Swing + el tema común de FrancOS, `francos-ui`)** para la gestión completa de plan de estudio universitario, materias, guía semanal y fechas importantes.
 
 ## ✨ Funciones
 - **Hoy**: lo planeado para hoy y la **cuenta regresiva** de las fechas importantes de los próximos 30 días ("Primer parcial (Mecánica de Fluidos) en 6 días"; en rojo las de 7 días o menos).

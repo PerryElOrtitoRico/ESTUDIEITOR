@@ -16,11 +16,11 @@
     </properties>
 
     <dependencies>
-        <!-- Modern Look and Feel (FlatLaf) -->
+        <!-- Tema común de FrancOS (trae FlatLaf y la letra Inter) -->
         <dependency>
-            <groupId>com.formdev</groupId>
-            <artifactId>flatlaf</artifactId>
-            <version>3.4.1</version>
+            <groupId>panel</groupId>
+            <artifactId>francos-ui</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
         </dependency>
 
         <!-- JSON Serialization for Data Storage -->

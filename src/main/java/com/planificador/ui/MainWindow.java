@@ -44,14 +44,6 @@ public class MainWindow extends JFrame {
         refreshAllPanels();   // título con las copias en conflicto, si hay
 
         JMenuBar barra = new JMenuBar();
-        JMenu ver = new JMenu("Ver");
-        JCheckBoxMenuItem oscuro = new JCheckBoxMenuItem("Modo oscuro", Tema.esOscuro());
-        oscuro.addActionListener(e -> {
-            Tema.cambiar(oscuro.isSelected());
-            refreshAllPanels();
-        });
-        ver.add(oscuro);
-        barra.add(ver);
         JMenu menuPanel = new JMenu("Panel");
         conexionPanel = new JMenuItem("Conexión con el panel…");
         conexionPanel.setEnabled(false); // se habilita con setPanel
