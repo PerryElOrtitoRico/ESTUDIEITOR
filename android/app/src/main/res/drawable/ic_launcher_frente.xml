@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- También es la capa monocromática (íconos temáticos de Android 13+). El libro abierto de francos/iconos/estudieitor.svg (caja de 100), achicado a 72 dp y centrado en los 108 dp del
+     ícono adaptativo para que entre en la zona segura de 66 dp. Las dos páginas van separadas: el lomo es el hueco. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:fillColor="#FFFFFF" android:pathData="M48,30.6 C41,25.6 30,25 20,27 V73 C30,71 41,71.8 48,76.6 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M52,30.6 C59,25.6 70,25 80,27 V73 C70,71 59,71.8 52,76.6 Z" />
+    </group>
+</vector>
