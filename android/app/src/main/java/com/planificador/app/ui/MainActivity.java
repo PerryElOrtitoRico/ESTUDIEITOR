@@ -95,7 +95,10 @@ public class MainActivity extends AppCompatActivity {
 
     /** Flecha atrás en la barra superior (pantallas abiertas desde Más). */
     void volver(boolean si) {
-        this.<MaterialToolbar>findViewById(R.id.barra).setNavigationIcon(si ? R.drawable.ic_volver : 0);
+        // Sin flecha va null: setNavigationIcon(0) busca el recurso 0 y se cae.
+        MaterialToolbar barra = findViewById(R.id.barra);
+        if (si) barra.setNavigationIcon(R.drawable.ic_volver);
+        else barra.setNavigationIcon(null);
     }
 
     /** Abre una pantalla encima de la actual (desde Más); atrás vuelve. */
